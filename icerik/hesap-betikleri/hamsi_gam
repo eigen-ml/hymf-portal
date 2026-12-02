@@ -1,0 +1,22 @@
+#!/bin/bash
+# HYMF hesap betigi (grubun betiklerinden). -A satirina kendi TRUBA kullanici adini yaz.
+# VASP yolu bu sitedeki kuruluma gore: /arf/scratch/$USER/vasp.6.6.0/bin_cpu. Baska yere kurduysan son satiri degistir.
+#SBATCH -p hamsi
+#SBATCH -A KULLANICI_ADINIZ
+#SBATCH -J vasp_deneme
+#SBATCH -N 1
+#SBATCH -n 56
+#SBATCH --time=48:00:00
+#SBATCH --output=vasp_sonuc.out
+#SBATCH --error=vasp_hata.err
+
+# Limitleri kaldir (Hata almamak icin)
+ulimit -s unlimited
+
+# Ortami yukle
+source /etc/profile
+module load comp/oneapi/2024
+module load lib/hdf5/1.14.3-oneapi-2024
+
+# VASP'i calistir (Senin kurdugun yerden)
+mpirun -np 56 /arf/scratch/$USER/vasp.6.6.0/bin_cpu/vasp_gam

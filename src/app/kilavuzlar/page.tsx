@@ -1,9 +1,11 @@
+import { readFile } from 'node:fs/promises';
+import path from 'node:path';
 import Link from 'next/link';
 import { Download } from 'lucide-react';
 import { requireMember } from '@/lib/auth/dal';
 import { KILAVUZLAR, type KilavuzDosyasi } from '@/lib/kilavuz/liste';
 import { CodeBlock } from '@/components/CodeBlock';
-import { BosDurum, Panel, SayfaBasligi, Uyari, buttonClass } from '@/components/ui';
+import { AcilirBolum, BosDurum, Panel, SayfaBasligi, Uyari, buttonClass } from '@/components/ui';
 import { GenelNotlar } from './GenelNotlar';
 
 function DosyaSatiri({ k }: { k: KilavuzDosyasi }) {
@@ -26,8 +28,23 @@ function Kod({ children }: { children: React.ReactNode }) {
   return <code className="font-mono break-words">{children}</code>;
 }
 
+// Paketteki metin betikleri (bader ikili dosya, gösterilmez). icerik/hesap-betikleri/ paketle aynı içerik.
+const BETIKLER = [
+  'orfoz_std', 'hamsi_std', 'barbun_std',
+  'orfoz_gam', 'hamsi_gam', 'barbun_gam',
+  'orfoz_ncl', 'hamsi_ncl', 'barbun_ncl',
+  'chgsum.pl',
+];
+
 export default async function Page() {
   await requireMember();
+
+  const betikler = await Promise.all(
+    BETIKLER.map(async (ad) => ({
+      ad,
+      icerik: await readFile(path.join(process.cwd(), 'icerik', 'hesap-betikleri', ad), 'utf8'),
+    })),
+  );
 
   // Lisanslı VASP paketinin Drive bağlantısı repoda durmaz; Vercel'de VASP_PAKET_URL. Sayfa yalnız üyelere açık.
   const vaspPaketUrl = process.env.VASP_PAKET_URL?.trim();
@@ -113,6 +130,17 @@ export default async function Page() {
             Bader hesabında <Kod>chgsum.pl</Kod> ve <Kod>bader</Kod>&apos;ı da aynı yerden hesap klasörüne kopyala:{' '}
             <Kod>cp /arf/scratch/$USER/hesap_betikleri/{'{chgsum.pl,bader}'} .</Kod>
           </p>
+          <p className="font-semibold text-ink">Betiklerin içi</p>
+          <p>Paketi indirmeden bakmak ya da kopyalamak için. Tıklayınca açılır.</p>
+          <div className="space-y-2">
+            {betikler.map((b) => (
+              <AcilirBolum key={b.ad} baslik={<span className="font-mono">{b.ad}</span>} kucuk>
+                <div className="px-4 pb-1">
+                  <CodeBlock title={b.ad} language={b.ad.endsWith('.pl') ? 'perl' : 'bash'} code={b.icerik.trimEnd()} />
+                </div>
+              </AcilirBolum>
+            ))}
+          </div>
         </div>
       </Panel>
 
