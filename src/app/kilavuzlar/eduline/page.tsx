@@ -69,11 +69,14 @@ export default async function Page() {
         <Uyari tone="uyari" baslik="Doğrulanacak">
           Kullanıcı adları, şifreyi nasıl değiştireceğin ve ana dizinin yolu (<Kod>pwd</Kod> ile bakılacak).
         </Uyari>
-        <p>Başkasının klasörüne girme, dosyasına dokunma. Kendi klasörünü aç:</p>
-        <CodeBlock code={'mkdir ad_soyad\ncd ad_soyad\npwd'} />
         <p>
-          <Kod>ad_soyad</Kod> yerine kendi adını yaz, Türkçe harf ve boşluk kullanma. Her hesap için ayrı alt klasör aç, örneğin{' '}
-          <Kod>malzeme/relax</Kod>, <Kod>malzeme/bant</Kod>. Bir klasörde tek hesap olsun.
+          Ana klasörünü grup yöneticisi senin için açar, adını sana söyler. Girişten sonra o klasöre geç ve nerede olduğuna
+          bak. Başkasının klasörüne girme, dosyasına dokunma.
+        </p>
+        <CodeBlock code={'cd ad_soyad\npwd'} />
+        <p>
+          <Kod>ad_soyad</Kod> yerine sana verilen klasör adını yaz. Her hesap için bunun içinde ayrı alt klasör aç, örneğin{' '}
+          <Kod>mkdir -p grafen/relax</Kod>. Bir klasörde tek hesap olsun.
         </p>
       </Adim>
 
@@ -91,6 +94,56 @@ export default async function Page() {
           .
         </p>
         <p>Dosyaları kendi bilgisayarında hazırlayıp sunucuya gönder (bir sonraki adım) ya da sunucuda yaz.</p>
+        <p className="pt-2 font-semibold text-ink">Örnek: grafen relax</p>
+        <p>Dört dosya da aynı klasörde durur. İlk üçü:</p>
+        <CodeBlock
+          code={`# INCAR
+System = Graphene
+PREC = Normal
+ISTART = 0
+ICHARG = 2
+ISPIN = 1
+ENCUT = 500
+EDIFF = 1E-06
+EDIFFG = -0.01
+ISIF = 3
+IBRION = 2
+NSW = 200
+POTIM = .1
+LREAL = .FALSE.
+LWAVE = .FALSE.
+ISMEAR = 0
+LCHARG = .FALSE.`}
+        />
+        <CodeBlock
+          code={`# POSCAR
+Graphene
+1.0
+        2.4600000381         0.0000000000         0.0000000000
+        1.2300000191         2.1304225263         0.0000000000
+        0.0000000000         0.0000000000        15.0000000000
+    C
+    2
+Direct
+     0.000000000         0.000000000         0.500000000
+     0.333332986         0.333333343         0.500000000`}
+        />
+        <CodeBlock
+          code={`# KPOINTS
+K-points
+ 0
+Gamma
+ 16 16 1
+ 0. 0. 0.`}
+        />
+        <p>
+          Dördüncüsü <Kod>POTCAR</Kod>. Karbon için <Kod>pseudoPOT/PP_GGA/C/POTCAR</Kod> dosyasıdır, ilk satırı{' '}
+          <Kod>PAW_PBE C 08Apr2002</Kod> olur. Kılavuzlar sayfasında Dosyalar sekmesindeki{' '}
+          <Link href="/kilavuzlar#dosyalar" className="text-link underline">
+            POTCAR bölümünden
+          </Link>{' '}
+          indirirsin.
+        </p>
       </Adim>
 
       <Adim no={5} baslik="Dosya gönder ve al">
@@ -118,15 +171,47 @@ export default async function Page() {
           Eduline&apos;daki VASP eski bir sürüm. INCAR&apos;a <Kod>LATTICE_CONSTRAINTS</Kod> yazma, c eksenini{' '}
           <Kod>walk_z</Kod> sabitler. Fonon hesabında <Kod>walk_z</Kod> kullanılmaz, onu <Kod>walk_std</Kod> ile çalıştır.
         </Uyari>
-        <Uyari tone="uyari" baslik="Doğrulanacak">
-          Sunucuda kuyruk sistemi var mı, <Kod>walk_z</Kod> ve <Kod>walk_std</Kod> betikleri nerede duruyor, kaç çekirdek
-          kullanılacak ve işi hangi komutla başlatacağız (<Kod>sbatch</Kod> mı, başka bir şey mi). Okulda bakılınca buraya
-          gerçek komut yazılacak.
-        </Uyari>
         <p>
-          Betiği hesap klasörüne kopyalarsın, klasörün içinde başlatırsın. Birden çok iş aynı anda çalışacağı için ne
-          başlattığını yaz, bir iş bitmeden aynı klasörde ikincisini başlatma.
+          İşler <Kod>sbatch</Kod> ile kuyruğa verilir. Betik hesap klasörüne konur ve klasörün içinde başlatılır. Grafen için{' '}
+          <Kod>walk_z</Kod>:
         </p>
+        <CodeBlock
+          code={`#!/bin/bash
+#
+#SBATCH --cluster=xcat
+#SBATCH --partition=research
+#SBATCH --account=research
+#SBATCH --job-name=grafen
+#SBATCH --nodes 1
+#SBATCH --ntasks 8
+#SBATCH -w cn2
+
+#SBATCH --output=slurm-%j.out
+#SBATCH --error=slurm-%j.err
+
+ulimit -s unlimited
+ulimit -l unlimited
+ulimit -m unlimited
+
+source /opt/intel/compilers_and_libraries_2017/linux/bin/compilervars.sh intel64
+source /opt/intel/compilers_and_libraries_2017.5.239/linux/mpi/intel64/bin/mpivars.sh
+
+time mpirun /opt/vasp_z/bin/vasp_std`}
+        />
+        <p>
+          <Kod>-w cn2</Kod> satırı işin hangi düğümde çalışacağını belirler (cn2, cn3 gibi). Hangisini yazacağını yönetici
+          gösterecek. <Kod>--job-name</Kod> satırına kendi hesabının adını yaz. <Kod>walk_std</Kod> aynı betiktir, yalnız son
+          satırdaki VASP yolu farklıdır. Hesabı kuyruğa vermek için:
+        </p>
+        <CodeBlock code="sbatch walk_z" />
+        <p>
+          Birden çok iş aynı anda çalışacağı için bir iş bitmeden aynı klasörde ikincisini başlatma. İş çalışınca klasörde{' '}
+          <Kod>slurm-NUMARA.out</Kod> ve <Kod>slurm-NUMARA.err</Kod> dosyaları oluşur.
+        </p>
+        <Uyari tone="uyari" baslik="Doğrulanacak">
+          Betiğin sunucuda nerede durduğu, Eduline&apos;da kaç çekirdek kullanılacağı ve <Kod>walk_std</Kod>&apos;daki VASP yolu.
+          Betik eski hesap klasörlerinden alındı, Eduline&apos;da denenmedi.
+        </Uyari>
       </Adim>
 
       <Adim no={7} baslik="Sonuç nerede">
