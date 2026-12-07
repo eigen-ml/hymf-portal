@@ -5,6 +5,7 @@ import './globals.css';
 import { AuthProvider } from '@/context/AuthContext';
 import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
+import { YardimDugmesi } from '@/components/YardimDugmesi';
 
 // Gilroy: gövde 400/500, başlıklar 700 (Bold), nadiren 800 (Heavy).
 const gilroy = localFont({
@@ -69,6 +70,7 @@ export default function RootLayout({
             {children}
           </main>
           <Footer />
+          <YardimDugmesi />
         </AuthProvider>
       </body>
     </html>
