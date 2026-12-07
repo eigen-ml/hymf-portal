@@ -280,3 +280,8 @@ a {
     transform: rotate(360deg);
   }
 }
+
+/* Sayfa arkasındaki büyük, soluk logo (sunum kapağı gibi). Çok yavaş döner, hareketi azalt açıksa durur. */
+.logo-arka-don {
+  animation: logo-don 240s linear infinite;
+}

@@ -5,6 +5,7 @@ import './globals.css';
 import { AuthProvider } from '@/context/AuthContext';
 import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
+import { ArkaPlanLogosu } from '@/components/ArkaPlanLogosu';
 import { YardimDugmesi } from '@/components/YardimDugmesi';
 
 // Gilroy: gövde 400/500, başlıklar 700 (Bold), nadiren 800 (Heavy).
@@ -64,6 +65,7 @@ export default function RootLayout({
         >
           Ana içeriğe geç
         </a>
+        <ArkaPlanLogosu />
         <AuthProvider>
           <Navbar />
           <main id="icerik" className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6 sm:py-10">
