@@ -263,3 +263,20 @@ a {
     transition: none !important;
   }
 }
+
+/* Grup logosu: çok yavaş dönen düz sürüm (48 sn'de bir tur, hafif eğimli). three.js sahnesi yüklenemezse
+   ya da cihaz uygun değilse bu görünür. prefers-reduced-motion'da yukarıdaki kural dönüşü durdurur. */
+.logo-don-sahne {
+  perspective: 700px;
+}
+.logo-don-eksen {
+  transform: rotateX(16deg);
+}
+.logo-don-yuz {
+  animation: logo-don 48s linear infinite;
+}
+@keyframes logo-don {
+  to {
+    transform: rotate(360deg);
+  }
+}

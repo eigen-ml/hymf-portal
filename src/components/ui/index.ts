@@ -16,4 +16,5 @@ export { ErisimEngellendi } from './ErisimEngellendi';
 export { OrnekVeriNotu } from './OrnekVeriNotu';
 export { MarkaIsareti } from './MarkaIsareti';
 export { GrupLogosu } from './GrupLogosu';
+export { DonenLogo } from './DonenLogo';
 export { AcilirBolum } from './AcilirBolum';
