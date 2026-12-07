@@ -33,12 +33,15 @@ export function GenelNotlar({
   vaspPaketUrl,
   kilavuzlar,
   dosyalar,
+  baslangicSekmesi,
 }: {
   vaspPaketUrl?: string;
+  /** Adreste # yoksa ilk açılan sekme (ör. lisans öğrencisi için Hesap kılavuzları). */
+  baslangicSekmesi?: 'kurulum' | 'giris' | 'kilavuzlar' | 'dosyalar' | 'erisim';
   kilavuzlar: React.ReactNode;
   dosyalar: React.ReactNode;
 }) {
-  const [activeTab, setActiveTab] = useState<SekmeId>('kurulum');
+  const [activeTab, setActiveTab] = useState<SekmeId>(baslangicSekmesi ?? 'kurulum');
   const hedef = useRef<string | null>(null);
 
   useEffect(() => {

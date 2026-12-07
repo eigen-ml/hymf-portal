@@ -29,6 +29,7 @@ export interface DuzenlenenToplanti {
   notes: string | null;
   presentation_url: string | null;
   hoca_adi?: string | null;
+  kimler_icin?: 'herkes' | 'lisansustu';
 }
 
 export interface KayitSonucu {
@@ -47,6 +48,7 @@ export function ToplantiFormu({
   onKapat,
   onKaydedildi,
   hocalar,
+  kimlerIcinSecimi = false,
 }: {
   /** Varsa düzenleme, yoksa yeni toplantı. */
   mevcut?: DuzenlenenToplanti;
@@ -58,6 +60,8 @@ export function ToplantiFormu({
    * (takvimden düzenleme) hoca alanına dokunulmaz.
    */
   hocalar?: string[];
+  /** Verilirse "Kimler için" seçimi görünür. Lisans üyeye verilmez: onun toplantısı herkese açıktır. */
+  kimlerIcinSecimi?: boolean;
 }) {
   const kimlik = useId();
   const id = (ad: string) => `${kimlik}-${ad}`;
@@ -74,6 +78,7 @@ export function ToplantiFormu({
   const [sunum, setSunum] = useState(mevcut?.presentation_url ?? '');
   const [tekrar, setTekrar] = useState('0');
   const [hoca, setHoca] = useState(mevcut?.hoca_adi ?? '');
+  const [kimlerIcin, setKimlerIcin] = useState<'herkes' | 'lisansustu'>(mevcut?.kimler_icin ?? 'lisansustu');
   const hocaAlani = hocalar !== undefined;
   const hocaAdi = hoca.trim();
   const [alanHatasi, setAlanHatasi] = useState<{ alan: AlanAdi; mesaj: string } | null>(null);
@@ -125,6 +130,7 @@ export function ToplantiFormu({
       notes: notlar.trim(),
       presentation_url: url,
       ...(hocaAlani ? { hoca_adi: hocaAdi || null } : {}),
+      ...(kimlerIcinSecimi ? { kimler_icin: kimlerIcin } : {}),
     };
 
     basla(async () => {
@@ -171,6 +177,24 @@ export function ToplantiFormu({
                 <option key={h} value={h} />
               ))}
             </datalist>
+          </Alan>
+        )}
+
+        {kimlerIcinSecimi && (
+          <Alan
+            etiket="Kimler için"
+            htmlFor={id('kimler')}
+            yardim={kimlerIcin === 'lisansustu' ? 'Lisans öğrencileri bu toplantıyı görmez.' : 'Grubun herkesi görür.'}
+          >
+            <select
+              id={id('kimler')}
+              value={kimlerIcin}
+              onChange={(e) => setKimlerIcin(e.target.value === 'herkes' ? 'herkes' : 'lisansustu')}
+              className={alanSinifi}
+            >
+              <option value="lisansustu">Lisansüstü</option>
+              <option value="herkes">Herkes</option>
+            </select>
           </Alan>
         )}
 

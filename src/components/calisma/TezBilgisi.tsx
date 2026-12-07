@@ -15,10 +15,13 @@ export function TezBilgisi({
   workspace,
   advisors,
   izleyici,
+  lisans = false,
 }: {
   workspace: StudentWorkspace;
   advisors: ProfileSummary[];
   izleyici: IzleyiciBaglami;
+  /** Lisans öğrencisinin gruptaki hocalardan danışmanı yoktur. */
+  lisans?: boolean;
 }) {
   const [isEditing, setIsEditing] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
@@ -68,7 +71,9 @@ export function TezBilgisi({
 
   const advisorText =
     advisors.length === 0
-      ? 'Danışman atanmadı'
+      ? lisans
+        ? 'Danışman: yok'
+        : 'Danışman atanmadı'
       : advisors.length === 1
         ? `Danışman: ${kisaAd(advisors[0].full_name)}`
         : `Danışmanlar: ${advisors.map((a) => kisaAd(a.full_name)).join(', ')}`;

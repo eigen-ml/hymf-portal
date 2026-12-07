@@ -6,11 +6,12 @@ import 'server-only';
 // .ics bağlantısı konmaz: Telegram'ın tarayıcısında oturum olmadığı için giriş sayfasına düşer.
 
 import { CANLI_ADRES } from '@/lib/site';
+import { createAdminClient } from '@/lib/supabase/admin';
 import { bildirimGonder, htmlKacis } from '@/lib/telegram';
 import { toplantiBasligi, toplantiBitisi } from '@/lib/toplanti';
 import type { Meeting } from '@/types/database';
 
-export type BildirimToplantisi = Pick<Meeting, 'title' | 'meeting_date' | 'ends_at' | 'location' | 'notes'>;
+export type BildirimToplantisi = Pick<Meeting, 'title' | 'meeting_date' | 'ends_at' | 'location' | 'notes' | 'kimler_icin'>;
 
 const TZ = 'Europe/Istanbul';
 const gunBicimi = new Intl.DateTimeFormat('tr-TR', { timeZone: TZ, weekday: 'long', day: 'numeric', month: 'long' });
@@ -87,8 +88,24 @@ function gecmisMi(t: BildirimToplantisi): boolean {
   return Date.parse(toplantiBitisi(t)) < Date.now();
 }
 
-async function gonder(html: string, olay: string) {
-  const sonuc = await bildirimGonder(html, { sessiz: false });
+/**
+ * Lisansüstü toplantı grup sohbetine gitmez (orada lisans üyeler de olabilir); yalnız botu bağlamış
+ * lisans dışı üyelere özelden gider. Herkese açık toplantı eskisi gibi gruba ve herkese gider.
+ */
+async function alicilar(t: BildirimToplantisi): Promise<string[] | undefined> {
+  if (t.kimler_icin !== 'lisansustu') return undefined;
+  const sb = createAdminClient();
+  if (!sb) return [];
+  const { data, error } = await sb.from('profiles').select('id').eq('is_approved', true).eq('is_active', true).neq('kadro', 'lisans');
+  if (error) {
+    console.error('[Toplantı bildirimi] Alıcılar okunamadı:', error.message);
+    return [];
+  }
+  return (data ?? []).map((r) => r.id as string);
+}
+
+async function gonder(html: string, olay: string, t: BildirimToplantisi) {
+  const sonuc = await bildirimGonder(html, { sessiz: false, kisiler: await alicilar(t) });
   if (!sonuc.ok && !sonuc.atlandi) console.error(`[Toplantı bildirimi] ${olay} gönderilemedi: ${sonuc.hata}`);
 }
 
@@ -112,6 +129,7 @@ export async function toplantiEklendiBildir(ilk: BildirimToplantisi, hafta: numb
       `Portalda: ${PORTAL}`,
     ]),
     'ekleme',
+    ilk,
   );
 }
 
@@ -150,6 +168,7 @@ export async function toplantiDegistiBildir(eski: BildirimToplantisi, yeni: Bild
       `Portalda: ${PORTAL}`,
     ]),
     'değişiklik',
+    yeni,
   );
 }
 
@@ -158,5 +177,6 @@ export async function toplantiSilindiBildir(t: BildirimToplantisi) {
   await gonder(
     mesaj([`<b>İptal:</b> Grup toplantısı: ${htmlKacis(t.title)}`, `${zamanMetni(t)}${yerEki(t)}`, `Portalda: ${PORTAL}`]),
     'iptal',
+    t,
   );
 }

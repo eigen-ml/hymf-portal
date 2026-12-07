@@ -37,6 +37,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ y
       benId={ben.id}
       yonetebilir={yonetebilir}
       hocalar={hocalar}
+      lisansMi={ben.kadro === 'lisans'}
       formAcik={yeni === '1'}
     />
   );

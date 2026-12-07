@@ -37,7 +37,9 @@ const BETIKLER = [
 ];
 
 export default async function Page() {
-  await requireMember();
+  const ben = await requireMember();
+  // Lisans öğrencileri şimdilik yalnız Eduline kullanır; TRUBA bölümü onlar için kapalı ve etiketli gelir.
+  const lisans = ben.kadro === 'lisans';
 
   const betikler = await Promise.all(
     BETIKLER.map(async (ad) => ({
@@ -53,43 +55,74 @@ export default async function Page() {
   const paketler = KILAVUZLAR.filter((k) => k.tur === 'paket');
   const ornekler = KILAVUZLAR.filter((k) => k.tur === 'veri' || k.tur === 'sunum');
 
-  const kilavuzlar = (
-    <Panel baslik="Hesap kılavuzları" govdeSinifi="p-0">
+  const trubaListesi = (
+    <ul className="divide-y divide-line">
+      <li className="px-5 py-4 sm:px-6">
+        <Link href="/kilavuzlar/truba-kuyruk" className="text-lg font-semibold text-ink hover:text-link">
+          TRUBA&apos;da iş gönderme ve kuyruk seçimi
+        </Link>
+        <p className="mt-1 text-sm text-ink-2">
+          Kuyruklar tablosu, işin en erken başlayacağı kuyruğu bulan kuyruk_sec.sh, temiz walk_std şablonu ve fonon bellek
+          hatası notu.
+        </p>
+        <p className="mt-1 text-sm text-ink-3">Sayfa</p>
+      </li>
+      {pdfler.map((k) => (
+        <li key={k.dosya} className="px-5 py-4 sm:px-6">
+          <Link href={`/kilavuzlar/${encodeURIComponent(k.dosya)}`} className="text-lg font-semibold text-ink hover:text-link">
+            {k.baslik}
+          </Link>
+          <p className="mt-1 text-sm text-ink-2">{k.aciklama}</p>
+          <p className="mt-1 text-sm text-ink-3">PDF, {k.bilgi}</p>
+        </li>
+      ))}
+    </ul>
+  );
+
+  const edulineBolumu = (
+    <Panel baslik="Eduline (okul bilgisayarı)" govdeSinifi="p-0">
+      <ul className="divide-y divide-line">
+        <li className="px-5 py-4 sm:px-6">
+          <Link href="/kilavuzlar/eduline" className="text-lg font-semibold text-ink hover:text-link">
+            Eduline bilgisayarı
+          </Link>
+          <p className="mt-1 text-sm text-ink-2">Sunucuya bağlanma, kendi klasörünü açma ve dosya aktarma için kısa kılavuz.</p>
+          <p className="mt-1 text-sm text-ink-3">Sayfa</p>
+        </li>
+      </ul>
+    </Panel>
+  );
+
+  const trubaBolumu = lisans ? (
+    <AcilirBolum baslik="TRUBA" ozet="Yüksek lisans ve üzeri için. Lisans öğrencileri şimdilik kullanmaz.">
+      <div className="-mx-4 -my-5 sm:-mx-6">{pdfler.length === 0 ? null : trubaListesi}</div>
+    </AcilirBolum>
+  ) : (
+    <Panel baslik="TRUBA" govdeSinifi="p-0">
       {pdfler.length === 0 ? (
         <div className="p-5 sm:p-6">
           <BosDurum baslik="Henüz kılavuz yok" aciklama="Kılavuzlar eklenince burada görünür." />
         </div>
       ) : (
-        <ul className="divide-y divide-line">
-          <li className="px-5 py-4 sm:px-6">
-            <Link href="/kilavuzlar/truba-kuyruk" className="text-lg font-semibold text-ink hover:text-link">
-              TRUBA&apos;da iş gönderme ve kuyruk seçimi
-            </Link>
-            <p className="mt-1 text-sm text-ink-2">
-              Kuyruklar tablosu, işin en erken başlayacağı kuyruğu bulan kuyruk_sec.sh, temiz walk_std şablonu ve fonon bellek
-              hatası notu.
-            </p>
-            <p className="mt-1 text-sm text-ink-3">Sayfa</p>
-          </li>
-          <li className="px-5 py-4 sm:px-6">
-            <Link href="/kilavuzlar/eduline" className="text-lg font-semibold text-ink hover:text-link">
-              Lisans öğrencileri: Eduline bilgisayarı
-            </Link>
-            <p className="mt-1 text-sm text-ink-2">Sunucuya bağlanma, kendi klasörünü açma ve dosya aktarma için kısa kılavuz.</p>
-            <p className="mt-1 text-sm text-ink-3">Sayfa</p>
-          </li>
-          {pdfler.map((k) => (
-            <li key={k.dosya} className="px-5 py-4 sm:px-6">
-              <Link href={`/kilavuzlar/${encodeURIComponent(k.dosya)}`} className="text-lg font-semibold text-ink hover:text-link">
-                {k.baslik}
-              </Link>
-              <p className="mt-1 text-sm text-ink-2">{k.aciklama}</p>
-              <p className="mt-1 text-sm text-ink-3">PDF, {k.bilgi}</p>
-            </li>
-          ))}
-        </ul>
+        trubaListesi
       )}
     </Panel>
+  );
+
+  const kilavuzlar = (
+    <div className="space-y-8">
+      {lisans ? (
+        <>
+          {edulineBolumu}
+          {trubaBolumu}
+        </>
+      ) : (
+        <>
+          {trubaBolumu}
+          {edulineBolumu}
+        </>
+      )}
+    </div>
   );
 
   // Betikler grubun TRUBA betikleri; paketteki -A satırı ve VASP yolu bu sayfadaki kuruluma göre ayarlandı.
@@ -177,6 +210,7 @@ export default async function Page() {
         vaspPaketUrl={vaspPaketUrl?.startsWith('https://') ? vaspPaketUrl : undefined}
         kilavuzlar={kilavuzlar}
         dosyalar={dosyalar}
+        baslangicSekmesi={lisans ? 'kilavuzlar' : undefined}
       />
     </div>
   );

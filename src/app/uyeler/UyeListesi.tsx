@@ -152,10 +152,12 @@ function MemberRow({
             <p className="text-sm text-ink-3 mt-1">{uye.department}</p>
           )}
 
-          {uyeDanismanlar.length > 0 && (
+          {uyeDanismanlar.length > 0 ? (
             <p className="text-sm text-ink-2 mt-1">
               Danışman: {uyeDanismanlar.map((d) => kisaAd(d.full_name)).join(', ')}
             </p>
+          ) : (
+            uye.kadro === 'lisans' && <p className="text-sm text-ink-3 mt-1">Danışman: yok</p>
           )}
 
           {uye.research_topics.length > 0 && (

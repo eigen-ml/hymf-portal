@@ -47,6 +47,7 @@ export function CalismaAlani({ veri, izleyici, planAraclari }: CalismaAlaniProps
         workspace={veri.workspace}
         advisors={veri.advisors}
         izleyici={izleyici}
+        lisans={veri.student.kadro === 'lisans'}
       />
 
       <div className="space-y-8 lg:grid lg:grid-cols-5 lg:gap-8 lg:space-y-0">
