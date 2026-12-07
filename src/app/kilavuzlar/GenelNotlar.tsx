@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useEffect, useRef, useState } from 'react';
-import { BookOpen, CheckCircle2, Cpu, FileCode, FolderDown, Layers, Network, Send } from 'lucide-react';
+import { BookOpen, CheckCircle2, Cpu, FileCode, FolderDown, Network, Send } from 'lucide-react';
 import { CodeBlock } from '@/components/CodeBlock';
 import { AcilirBolum } from '@/components/ui';
 import { GirisDosyalari } from './GirisDosyalari';
@@ -13,7 +13,6 @@ const SEKMELER = [
   { id: 'giris', ad: 'Giriş dosyaları', Ikon: FileCode },
   { id: 'kilavuzlar', ad: 'Hesap kılavuzları', Ikon: BookOpen },
   { id: 'dosyalar', ad: 'Dosyalar', Ikon: FolderDown },
-  { id: 'lammps', ad: 'LAMMPS', Ikon: Layers },
   { id: 'erisim', ad: 'Kampüs dışı erişim', Ikon: Network },
 ] as const;
 
@@ -34,11 +33,14 @@ export function GenelNotlar({
   kilavuzlar,
   dosyalar,
   baslangicSekmesi,
+  nedir,
 }: {
   vaspPaketUrl?: string;
   /** Adreste # yoksa ilk açılan sekme (ör. lisans öğrencisi için Hesap kılavuzları). */
   baslangicSekmesi?: 'kurulum' | 'giris' | 'kilavuzlar' | 'dosyalar' | 'erisim';
   kilavuzlar: React.ReactNode;
+  /** "VASP nedir" ve "TRUBA nedir", Kurulum sekmesinin başında. */
+  nedir?: React.ReactNode;
   dosyalar: React.ReactNode;
 }) {
   const [activeTab, setActiveTab] = useState<SekmeId>(baslangicSekmesi ?? 'kurulum');
@@ -136,9 +138,12 @@ export function GenelNotlar({
       </div>
 
       {activeTab === 'kurulum' && (
-        <KullaniciAdiSaglayici>
-          <TrubaBaglanti vaspPaketUrl={vaspPaketUrl} />
-        </KullaniciAdiSaglayici>
+        <div className="space-y-8">
+          {nedir}
+          <KullaniciAdiSaglayici>
+            <TrubaBaglanti vaspPaketUrl={vaspPaketUrl} />
+          </KullaniciAdiSaglayici>
+        </div>
       )}
 
       {activeTab === 'kilavuzlar' && kilavuzlar}
@@ -297,47 +302,6 @@ grep -E 'ISIF|LATTICE' INCAR`}
               <a href="https://www.vasp.at/wiki/index.php/LSORBIT" target="_blank" rel="noopener noreferrer" className="text-link underline">LSORBIT</a>.
             </p>
           </AcilirBolum>
-        </div>
-      )}
-
-      {/* LAMMPS */}
-      {activeTab === 'lammps' && (
-        <div className="space-y-6">
-          <div className="bg-surface border border-line rounded-lg p-6 space-y-4">
-            <h2 className="text-lg font-semibold text-ink">
-              LAMMPS: genel NVT örneği
-            </h2>
-            <p className="text-sm text-ink-2 leading-relaxed">
-              Genel bir LAMMPS giriş dosyası örneği (Tersoff potansiyeliyle SiC, 300 K NVT), grubun standardı değildir. TRUBA&apos;da LAMMPS hazır modül olarak var; güncel modül adını <code className="font-mono">module avail</code> ile görün.
-            </p>
-
-            <CodeBlock
-              title="in.nvt (örnek NVT dengeleme)"
-              language="text"
-              code={`# Örnek LAMMPS NVT dengeleme
-units          metal
-atom_style     atomic
-boundary       p p p
-
-read_data      structure.data
-
-pair_style     tersoff
-pair_coeff     * * SiC.tersoff C Si
-
-velocity       all create 300.0 4928459 rot yes dist gaussian
-
-timestep       0.001   # 1 fs
-
-thermo         1000
-thermo_style   custom step temp pe etotal press
-
-fix            1 all nvt temp 300.0 300.0 0.1
-
-dump           1 all custom 2000 traj.lammpstrj id type x y z vx vy vz
-
-run            50000   # 50 ps`}
-            />
-          </div>
         </div>
       )}
 

@@ -1,12 +1,13 @@
-import { readFile } from 'node:fs/promises';
-import path from 'node:path';
 import Link from 'next/link';
 import { Download } from 'lucide-react';
 import { requireMember } from '@/lib/auth/dal';
 import { KILAVUZLAR, type KilavuzDosyasi } from '@/lib/kilavuz/liste';
+import { paketDosyalari } from '@/lib/kilavuz/paket';
 import { CodeBlock } from '@/components/CodeBlock';
 import { AcilirBolum, BosDurum, Panel, SayfaBasligi, Uyari, buttonClass } from '@/components/ui';
 import { GenelNotlar } from './GenelNotlar';
+import { NedirKutulari } from './NedirKutulari';
+import { PaketGezgini } from './PaketGezgini';
 
 function DosyaSatiri({ k }: { k: KilavuzDosyasi }) {
   return (
@@ -28,25 +29,12 @@ function Kod({ children }: { children: React.ReactNode }) {
   return <code className="font-mono break-words">{children}</code>;
 }
 
-// Paketteki metin betikleri (bader ikili dosya, gösterilmez). icerik/hesap-betikleri/ paketle aynı içerik.
-const BETIKLER = [
-  'orfoz_std', 'hamsi_std', 'barbun_std',
-  'orfoz_gam', 'hamsi_gam', 'barbun_gam',
-  'orfoz_ncl', 'hamsi_ncl', 'barbun_ncl',
-  'chgsum.pl',
-];
-
 export default async function Page() {
   const ben = await requireMember();
   // Lisans öğrencileri şimdilik yalnız Eduline kullanır; TRUBA bölümü onlar için kapalı ve etiketli gelir.
   const lisans = ben.kadro === 'lisans';
 
-  const betikler = await Promise.all(
-    BETIKLER.map(async (ad) => ({
-      ad,
-      icerik: await readFile(path.join(process.cwd(), 'icerik', 'hesap-betikleri', ad), 'utf8'),
-    })),
-  );
+  const paketIci = await paketDosyalari();
 
   // Lisanslı VASP paketinin Drive bağlantısı repoda durmaz; Vercel'de VASP_PAKET_URL. Sayfa yalnız üyelere açık.
   const vaspPaketUrl = process.env.VASP_PAKET_URL?.trim();
@@ -122,6 +110,20 @@ export default async function Page() {
           {edulineBolumu}
         </>
       )}
+      <Panel baslik="INCAR" govdeSinifi="p-0">
+        <ul className="divide-y divide-line">
+          <li className="px-5 py-4 sm:px-6">
+            <Link href="/kilavuzlar/incar" className="text-lg font-semibold text-ink hover:text-link">
+              Her hesap türünün INCAR dosyası
+            </Link>
+            <p className="mt-1 text-sm text-ink-2">
+              Relax, SC, bant, DOS, optik, fonon ve Bader. Dosya olduğu gibi, altında etiket etiket tablo ve VASP&apos;ın
+              varsayılanları.
+            </p>
+            <p className="mt-1 text-sm text-ink-3">Sayfa</p>
+          </li>
+        </ul>
+      </Panel>
     </div>
   );
 
@@ -170,17 +172,9 @@ export default async function Page() {
             Bader hesabında <Kod>chgsum.pl</Kod> ve <Kod>bader</Kod>&apos;ı da aynı yerden hesap klasörüne kopyala:{' '}
             <Kod>cp /arf/scratch/$USER/hesap_betikleri/{'{chgsum.pl,bader}'} .</Kod>
           </p>
-          <p className="font-semibold text-ink">Betiklerin içi</p>
-          <p>Paketi indirmeden bakmak ya da kopyalamak için. Tıklayınca açılır.</p>
-          <div className="space-y-2">
-            {betikler.map((b) => (
-              <AcilirBolum key={b.ad} baslik={<span className="font-mono">{b.ad}</span>} kucuk>
-                <div className="px-4 pb-1">
-                  <CodeBlock title={b.ad} language={b.ad.endsWith('.pl') ? 'perl' : 'bash'} code={b.icerik.trimEnd()} />
-                </div>
-              </AcilirBolum>
-            ))}
-          </div>
+          <p className="font-semibold text-ink">Paketin içi</p>
+          <p>Paketi indirmeden bakmak ya da kopyalamak için. Soldan dosya seç.</p>
+          <PaketGezgini dosyalar={paketIci} />
         </div>
       </Panel>
 
@@ -209,6 +203,7 @@ export default async function Page() {
       <GenelNotlar
         vaspPaketUrl={vaspPaketUrl?.startsWith('https://') ? vaspPaketUrl : undefined}
         kilavuzlar={kilavuzlar}
+        nedir={<NedirKutulari lisans={lisans} />}
         dosyalar={dosyalar}
         baslangicSekmesi={lisans ? 'kilavuzlar' : undefined}
       />
