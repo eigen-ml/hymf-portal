@@ -52,6 +52,11 @@ function htmlMetni(kaynak) {
 }
 
 const parcalar = [];
+// Elle yazılmış not ve açık sorular: sayfalarda olmayan kararlar.
+if (existsSync(join(kok, 'icerik/yardim/grup-bilgisi.md'))) parcalar.push(oku('icerik/yardim/grup-bilgisi.md'));
+if (existsSync(join(kok, 'docs/ata-ya-sorulacaklar.md'))) {
+  parcalar.push('# Açık sorular (grupta henüz karar verilmemiş)\n' + oku('docs/ata-ya-sorulacaklar.md').replace(/^# .*\n/, ''));
+}
 for (const [baslik, yol] of TSX) {
   if (existsSync(join(kok, yol))) parcalar.push(`# ${baslik}\n${tsxMetni(oku(yol))}`);
 }
