@@ -40,3 +40,6 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# yardım sohbeti bilgisi (scripts/yardim-bilgi.mjs üretir)
+/src/lib/yardim/bilgi.generated.ts
