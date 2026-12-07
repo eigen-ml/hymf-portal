@@ -68,6 +68,11 @@ SQL Editor'de yapın.
 - `POTCAR_URL` (production + preview): `pseudoPOT` (POTCAR) klasörünün Drive bağlantısı, https ile başlamalı.
   `/kilavuzlar` → Dosyalar sekmesindeki POTCAR bölümünün indirme düğmesine gider. Repoya yazılmaz (repo herkese
   açık, VASP lisansı); tanımsızsa "POTCAR bağlantısı henüz eklenmedi" notu çıkar.
+- `GEMINI_API_KEY` ve `GEMINI_MODEL` (production + preview): `/yardim` sohbeti için. Anahtar
+  https://aistudio.google.com/apikey adresinden alınır, repoya ve sohbete yazılmaz. Model adı AI Studio'daki
+  model listesinden. Biri boşsa sohbet "henüz açılmadı" der. Günlük sınır kişi başı 20 soru
+  (`supabase/migrations/20261109000000_yardim_sohbeti.sql`), sorular saklanmaz. Bilgi metni build'de
+  `scripts/yardim-bilgi.mjs` ile kılavuz sayfalarından toplanır.
 - `TELEGRAM_BOT_TOKEN` ve `TELEGRAM_CHAT_ID` yalnız **Production**'da. Duyurular ve grup toplantısı
   bildirimleri (ekleme, saat/yer değişikliği, iptal) bununla gider. Tanımlı olmayan ortamda (yerel,
   preview) gönderim atlanır ve yalnız loglanır.
