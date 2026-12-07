@@ -22,7 +22,7 @@ const anaBaglantilar: Baglanti[] = [
   { href: '/', etiket: 'Pano' },
   { href: '/toplantilar', etiket: 'Toplantılar' },
   { href: '/takvim', etiket: 'Takvim' },
-  { href: '/kilavuzlar', etiket: 'Kurulum ve Kılavuzlar' },
+  { href: '/kilavuzlar', etiket: 'Kılavuzlar' },
   { href: '/duyurular', etiket: 'Duyurular' },
 ];
 

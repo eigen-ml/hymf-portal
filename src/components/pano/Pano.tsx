@@ -1,6 +1,6 @@
 import { cookies } from 'next/headers';
 import { ExternalLink } from 'lucide-react';
-import { SayfaBasligi, buttonClass } from '@/components/ui';
+import { AcilirBolum, SayfaBasligi, buttonClass } from '@/components/ui';
 import { bekliyorMu } from '@/components/gorevler/yardimci';
 import { TAKVIM_KUTUSU_CEREZI, takvimBagliMi } from '@/lib/abonelik';
 import { gorevleriGetir, takvimAboneligiGetir, takvimOgeleri } from '@/lib/data/takvim';
@@ -104,23 +104,38 @@ export async function Pano({ ben }: { ben: Profile }) {
         }
       />
 
-      {takvimKutusu && (
-        <TakvimEkleKutusu token={takvimKutusu.token} yalnizIndirdi={takvimKutusu.baglanti.sonIstemci === 'tarayici'} />
-      )}
+      <AcilirBolum baslik="Başlamadan önce" ozet="Portal ne işe yarar, kısaca.">
+        <ul className="list-disc space-y-1 pl-5">
+          <li>Toplantılar ve Takvim: grubun toplantıları ve etkinlikleri. Takvimini telefonuna bağlayabilirsin.</li>
+          <li>Duyurular: gruptan gelen haberler.</li>
+          <li>Kılavuzlar: VASP kurulumu, hesap kılavuzları ve betikler.</li>
+          <li>Diğer menüsü: görevler, sunumlar, formlar, kaynaklar, dersler, üyeler ve çalışma alanın.</li>
+        </ul>
+      </AcilirBolum>
 
       <YaklasanToplantilar toplantilar={toplantilar} bugun={bugun} />
+      <SonDuyurular duyurular={duyurular} />
+      <BuHafta ogeler={hafta} benId={ben.id} bugun={bugun} />
 
-      <div className="grid gap-8 lg:grid-cols-3">
-        <div className="space-y-8 lg:col-span-2">
-          {gorevlerimGoster && <GorevlerimPaneli gorevler={gorevler} benId={ben.id} yonetebilir={yonetebilir} bugun={bugun} />}
-          <BuHafta ogeler={hafta} benId={ben.id} bugun={bugun} />
-        </div>
-
-        <div className="space-y-8">
-          <SonDuyurular duyurular={duyurular} />
-          {hocaMi && <GorevDagilimi gorevler={gorevler} bugun={bugun} />}
+      <div className="space-y-3">
+        {takvimKutusu && (
+          <AcilirBolum baslik="Takvimini bağla" ozet="Toplantılar telefonundaki takvime düşsün.">
+            <TakvimEkleKutusu token={takvimKutusu.token} yalnizIndirdi={takvimKutusu.baglanti.sonIstemci === 'tarayici'} />
+          </AcilirBolum>
+        )}
+        {gorevlerimGoster && (
+          <AcilirBolum baslik="Görevlerim" ozet="Bekleyen görevlerin.">
+            <GorevlerimPaneli gorevler={gorevler} benId={ben.id} yonetebilir={yonetebilir} bugun={bugun} />
+          </AcilirBolum>
+        )}
+        {hocaMi && (
+          <AcilirBolum baslik="Görev dağılımı">
+            <GorevDagilimi gorevler={gorevler} bugun={bugun} />
+          </AcilirBolum>
+        )}
+        <AcilirBolum baslik={hocaMi ? 'Öğrencilerim' : 'Çalışma alanım'}>
           {hocaMi ? <OgrencilerOzeti satirlar={ogrenciler} /> : <CalismaAlanimBaglantisi />}
-        </div>
+        </AcilirBolum>
       </div>
     </div>
   );
