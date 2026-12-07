@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import React from 'react';
 import { ExternalLink } from 'lucide-react';
 import { CodeBlock } from '@/components/CodeBlock';
@@ -189,7 +190,8 @@ export function GirisDosyalari() {
         </p>
         <CodeBlock title="Örnek: SC hesabı (bant yapısı kılavuzu)" language="text" code={INCAR_ORNEK} />
         <p className="text-ink-3">
-          Kaynak: <Dis href={`${WIKI}/INCAR`}>VASP Wiki INCAR</Dis>. Relax için hocanın önerdiği sıra aşağıda.
+          Kaynak: <Dis href={`${WIKI}/INCAR`}>VASP Wiki INCAR</Dis>. Her hesap türünün INCAR&apos;ı ve etiket tabloları:{' '}
+          <Link href="/kilavuzlar/incar" className="text-link underline">INCAR sayfaları</Link>. Relax için hocanın önerdiği sıra aşağıda.
         </p>
       </Dosya>
 
