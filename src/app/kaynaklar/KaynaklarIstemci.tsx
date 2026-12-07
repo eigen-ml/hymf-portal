@@ -167,7 +167,7 @@ export function KaynaklarIstemci({ kayitlar, benId, yonetebilir, admin }: Kaynak
     <div className="space-y-8">
       <SayfaBasligi
         baslik="Kaynaklar ve scriptler"
-        aciklama="Kitaplar, makale PDF arşivi, faydalı veritabanları ve DFT, VASP, Python hesaplama scriptleri."
+        aciklama="Kitaplar, makaleler, veritabanları ve scriptler."
         eylemler={
           <Button
             variant="primary"

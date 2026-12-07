@@ -64,7 +64,7 @@ export function GorevlerIstemci({
     <div className="space-y-8">
       <SayfaBasligi
         baslik="Görevler"
-        aciklama="Toplantıda konuşulan görevler, kim ne yapacak. Herkes görebilir."
+        aciklama="Kim ne yapacak. Herkes görebilir."
         eylemler={
           yonetebilir && !formAcik ? (
             <Button

@@ -26,7 +26,7 @@ export default async function HocaSunumlarPage({ params }: { params: Promise<{ a
     <div className="space-y-8">
       <SayfaBasligi
         baslik="Sunumlar"
-        aciklama="Grubun sunum klasörleri. Dosyaya tıklayınca burada açılır; her kişinin sağına not bırakabilirsiniz."
+        aciklama="Grubun sunum klasörleri. Her kişinin yanına not bırakabilirsin."
         eylemler={
           arsiv ? (
             <a href={arsiv} target="_blank" rel="noopener noreferrer" className={buttonClass({ variant: 'secondary' })}>

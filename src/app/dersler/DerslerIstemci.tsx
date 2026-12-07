@@ -85,7 +85,7 @@ export function DerslerIstemci({ kayitlar, hocalar, benId, yonetebilir }: Props)
     <div className="space-y-8">
       <SayfaBasligi
         baslik="Lisansüstü dersler"
-        aciklama="Yüksek lisans ve doktora derslerinin haftalık slaytları, syllabus belgeleri ve ek kaynakları."
+        aciklama="Haftalık slaytlar, syllabus ve ek kaynaklar."
         eylemler={
           yonetebilir ? (
             <Button variant="primary" size="sm" onClick={() => { setHata(null); setDersModalAcik(true); }}>

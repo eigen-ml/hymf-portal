@@ -23,7 +23,7 @@ export default async function UyelerPage() {
     <div className="space-y-8">
       <SayfaBasligi
         baslik="Üyeler"
-        aciklama="Hesaplamalı Yoğun Madde Fiziği grubunun portal üyeleri."
+        aciklama="Grubun portal üyeleri."
       />
       <UyeListesi uyeler={uyelerSonuc.data ?? []} danismanlar={danismanlarSonuc.data ?? {}} />
     </div>

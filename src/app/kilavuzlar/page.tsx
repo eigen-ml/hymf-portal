@@ -196,8 +196,8 @@ export default async function Page() {
   return (
     <div className="space-y-8">
       <SayfaBasligi
-        baslik="Kurulum ve Kılavuzlar"
-        aciklama="TRUBA'da VASP kurulumu, giriş dosyaları, grubun hesap kılavuzları ve betikler."
+        baslik="Kılavuzlar"
+        aciklama="VASP, TRUBA ve Eduline: kurulum, giriş dosyaları, hesap kılavuzları, betikler."
       />
 
       <GenelNotlar

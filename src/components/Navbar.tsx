@@ -31,6 +31,7 @@ const digerBaglantilar: Baglanti[] = [
   { href: '/sunumlar', etiket: 'Sunumlar' },
   { href: '/formlar', etiket: 'Formlar' },
   { href: '/kaynaklar', etiket: 'Kaynaklar' },
+  { href: '/kampus-disi-erisim', etiket: 'Kampüs dışı erişim' },
   { href: '/dersler', etiket: 'Dersler' },
   { href: '/uyeler', etiket: 'Üyeler' },
 ];
