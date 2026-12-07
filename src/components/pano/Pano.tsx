@@ -1,6 +1,6 @@
 import { cookies } from 'next/headers';
 import { ExternalLink } from 'lucide-react';
-import { AcilirBolum, SayfaBasligi, buttonClass } from '@/components/ui';
+import { AcilirBolum, DonenLogo, SayfaBasligi, buttonClass } from '@/components/ui';
 import { bekliyorMu } from '@/components/gorevler/yardimci';
 import { TAKVIM_KUTUSU_CEREZI, takvimBagliMi } from '@/lib/abonelik';
 import { gorevleriGetir, takvimAboneligiGetir, takvimOgeleri } from '@/lib/data/takvim';
@@ -92,17 +92,22 @@ export async function Pano({ ben }: { ben: Profile }) {
 
   return (
     <div className="space-y-8">
-      <SayfaBasligi
-        baslik={`Merhaba, ${ilkAd(ben.full_name)}`}
-        aciklama={bugunMetni()}
-        eylemler={
-          sunumArsivi ? (
-            <a href={sunumArsivi} target="_blank" rel="noopener noreferrer" className={buttonClass({ variant: 'secondary' })}>
-              Sunum arşivi <ExternalLink className="h-4 w-4" aria-hidden />
-            </a>
-          ) : undefined
-        }
-      />
+      <div className="flex items-center gap-6">
+        <DonenLogo genislik={80} ustte />
+        <div className="min-w-0 flex-1">
+          <SayfaBasligi
+            baslik={`Merhaba, ${ilkAd(ben.full_name)}`}
+            aciklama={bugunMetni()}
+            eylemler={
+              sunumArsivi ? (
+                <a href={sunumArsivi} target="_blank" rel="noopener noreferrer" className={buttonClass({ variant: 'secondary' })}>
+                  Sunum arşivi <ExternalLink className="h-4 w-4" aria-hidden />
+                </a>
+              ) : undefined
+            }
+          />
+        </div>
+      </div>
 
       <AcilirBolum baslik="Başlamadan önce" ozet="Portal ne işe yarar, kısaca.">
         <ul className="list-disc space-y-1 pl-5">

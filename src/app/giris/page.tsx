@@ -1,6 +1,6 @@
 import { GirisFormu } from './GirisFormu';
 import { guvenliIcYol } from '@/lib/yonlendirme';
-import { GrupLogosu } from '@/components/ui';
+import { DonenLogo } from '@/components/ui';
 
 interface GirisPageProps {
   searchParams: Promise<{ next?: string; hata?: string }>;
@@ -15,7 +15,7 @@ export default async function GirisPage(props: GirisPageProps) {
 
   return (
     <div className="mx-auto max-w-sm py-4 sm:py-10">
-      <GrupLogosu genislik={112} ustte className="mb-6" />
+      <DonenLogo genislik={112} ustte className="mb-8 mt-8" />
       <h1 className="font-serif text-2xl text-ink sm:text-4xl">Giriş yap</h1>
       <p className="mt-2 text-base text-ink-2">Grup e-posta adresiniz ve şifrenizle.</p>
       <div className="mt-8">
