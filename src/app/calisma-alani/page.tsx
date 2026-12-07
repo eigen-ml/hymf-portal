@@ -31,7 +31,7 @@ export default async function CalismaAlaniPage() {
     <div className="space-y-8">
       <SayfaBasligi
         baslik="Çalışma alanı"
-        aciklama="Kısa notlar: ne yapacaktık, nerede kaldık. Herkes okuyabilir; notu yalnız yazan işaretler ve siler."
+        aciklama="Kısa notlar: ne yapacaktık, nerede kaldık."
       />
       {error ? (
         <Uyari tone="tehlike">Notlar yüklenemedi. Sayfayı yenileyin.</Uyari>

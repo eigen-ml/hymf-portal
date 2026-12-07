@@ -180,7 +180,7 @@ export function ToplantilarIstemci({ kayitlar, simdi, benId, yonetebilir, hocala
     <div className="space-y-8">
       <SayfaBasligi
         baslik="Toplantılar"
-        aciklama="Grup toplantıları ve hocalarla birebir görüşmeler. Hocayla toplantın varsa sen ekle, herkes görsün."
+        aciklama="Grup toplantıları ve hocayla birebir görüşmeler."
         eylemler={
           <>
             <Link href="/takvim" className={buttonClass({ variant: 'secondary', size: 'sm' })}>

@@ -33,7 +33,7 @@ export default async function Page() {
 
       <SayfaBasligi
         baslik="Lisans öğrencileri: Eduline bilgisayarı"
-        aciklama="Eduline'ın lisans öğrencileri için açtığı bilgisayara bağlanmak için kısa kılavuz."
+        aciklama="Okul bilgisayarına bağlanma ve hesap çalıştırma."
       />
 
       <Uyari tone="uyari" baslik="Kılavuz yarım">
@@ -114,6 +114,10 @@ export default async function Page() {
             Kalan hesapların hepsini (SC, bant, DOS, optik) <Kod>walk_std</Kod> ile çalıştır.
           </li>
         </ol>
+        <Uyari tone="bilgi" baslik="Eduline'da eski VASP var">
+          Eduline&apos;daki VASP eski bir sürüm. INCAR&apos;a <Kod>LATTICE_CONSTRAINTS</Kod> yazma, c eksenini{' '}
+          <Kod>walk_z</Kod> sabitler. Fonon hesabında <Kod>walk_z</Kod> kullanılmaz, onu <Kod>walk_std</Kod> ile çalıştır.
+        </Uyari>
         <Uyari tone="uyari" baslik="Doğrulanacak">
           Sunucuda kuyruk sistemi var mı, <Kod>walk_z</Kod> ve <Kod>walk_std</Kod> betikleri nerede duruyor, kaç çekirdek
           kullanılacak ve işi hangi komutla başlatacağız (<Kod>sbatch</Kod> mı, başka bir şey mi). Okulda bakılınca buraya

@@ -41,7 +41,7 @@ export default async function DrivePage() {
     <div className="space-y-8">
       <SayfaBasligi
         baslik="Drive'ım"
-        aciklama="Kendi dosyaların: HYMF Drive klasörün ve sitedeki küçük dosyaların."
+        aciklama="HYMF Drive klasörün ve sitedeki küçük dosyaların."
         eylemler={
           <Link href="/sunumlar" className={buttonClass({ variant: 'secondary' })}>
             Herkesin sunumları

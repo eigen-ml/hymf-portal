@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useEffect, useRef, useState } from 'react';
-import { BookOpen, CheckCircle2, Cpu, FileCode, FolderDown, Network, Send } from 'lucide-react';
+import { BookOpen, Cpu, FileCode, FolderDown, Send } from 'lucide-react';
 import { CodeBlock } from '@/components/CodeBlock';
 import { AcilirBolum } from '@/components/ui';
 import { GirisDosyalari } from './GirisDosyalari';
@@ -13,7 +13,6 @@ const SEKMELER = [
   { id: 'giris', ad: 'Giriş dosyaları', Ikon: FileCode },
   { id: 'kilavuzlar', ad: 'Hesap kılavuzları', Ikon: BookOpen },
   { id: 'dosyalar', ad: 'Dosyalar', Ikon: FolderDown },
-  { id: 'erisim', ad: 'Kampüs dışı erişim', Ikon: Network },
 ] as const;
 
 type SekmeId = (typeof SEKMELER)[number]['id'];
@@ -37,7 +36,7 @@ export function GenelNotlar({
 }: {
   vaspPaketUrl?: string;
   /** Adreste # yoksa ilk açılan sekme (ör. lisans öğrencisi için Hesap kılavuzları). */
-  baslangicSekmesi?: 'kurulum' | 'giris' | 'kilavuzlar' | 'dosyalar' | 'erisim';
+  baslangicSekmesi?: 'kurulum' | 'giris' | 'kilavuzlar' | 'dosyalar';
   kilavuzlar: React.ReactNode;
   /** "VASP nedir" ve "TRUBA nedir", Kurulum sekmesinin başında. */
   nedir?: React.ReactNode;
@@ -305,47 +304,6 @@ grep -E 'ISIF|LATTICE' INCAR`}
         </div>
       )}
 
-      {/* Kampüs dışı erişim. Kaynak: kutuphane.ankara.edu.tr/kampus-disi-erisim ve bid.ankara.edu.tr/proxy (13 Eki 2026). */}
-      {activeTab === 'erisim' && (
-        <div className="space-y-6">
-          <div className="bg-surface border border-line rounded-lg p-6 space-y-4">
-            <h2 className="text-lg font-semibold text-ink">
-              Kampüs dışından makale ve veri tabanı erişimi
-            </h2>
-            <div className="text-sm text-ink-2 space-y-3 leading-relaxed">
-              <p>
-                Üniversitenin abone olduğu veri tabanlarına lisans gereği yalnız Ankara Üniversitesi IP adreslerinden
-                girilebilir. Kampüs dışından iki yol var:
-              </p>
-              <ul className="space-y-3 pl-2">
-                <li className="flex items-start gap-2">
-                  <CheckCircle2 className="w-4 h-4 text-ok shrink-0 mt-0.5" />
-                  <div>
-                    <strong className="text-ink">KDS ile kurumsal giriş:</strong> yayıncının sitesinde &quot;Kurumsal Giriş&quot;
-                    seçeneğinden Ankara Üniversitesi&apos;ni seçip KDS bilgilerinizle girin; proxy ayarı gerekmez. Listede
-                    ScienceDirect, AIP, ACS, IOP, Nature, SpringerLink, Wiley, Web of Science ve Scopus da var.
-                  </div>
-                </li>
-                <li className="flex items-start gap-2">
-                  <CheckCircle2 className="w-4 h-4 text-ok shrink-0 mt-0.5" />
-                  <div>
-                    <strong className="text-ink">Proxy sunucusu:</strong> tarayıcının proxy ayarlarını yapın. Kullanıcı adı{' '}
-                    <code className="font-mono">TC-kimlik-no@ankara.edu.tr</code>, şifre KDS şifreniz. Sunucu adresi ve ayarlar{' '}
-                    <a href="https://bid.ankara.edu.tr/proxy/" target="_blank" rel="noopener noreferrer" className="text-link underline">Bilgi İşlem proxy sayfasındaki</a>{' '}
-                    Firefox kılavuzunda. İşiniz bitince proxy&apos;yi kapatmanız önerilir.
-                  </div>
-                </li>
-              </ul>
-              <p className="text-ink-3">
-                Kaynak ve veri tabanlarının tam listesi:{' '}
-                <a href="https://kutuphane.ankara.edu.tr/kampus-disi-erisim/" target="_blank" rel="noopener noreferrer" className="text-link underline">Kütüphane kampüs dışı erişim</a>.
-                KDS şifresi <a href="https://kds.ankara.edu.tr/" target="_blank" rel="noopener noreferrer" className="text-link underline">kds.ankara.edu.tr</a>{' '}
-                adresinden alınır ya da değiştirilir.
-              </p>
-            </div>
-          </div>
-        </div>
-      )}
     </div>
   );
 }

@@ -10,7 +10,7 @@ export default async function Page() {
     <div className="space-y-10">
       <SayfaBasligi
         baslik="Resmi formlar ve belgeler"
-        aciklama="Ankara Üniversitesi Fen Bilimleri Enstitüsü formları. Ada tıklayınca dosya iner."
+        aciklama="Fen Bilimleri Enstitüsü formları."
       />
 
       {FORM_GRUPLARI.map((grup) => (

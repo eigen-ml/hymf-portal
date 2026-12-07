@@ -42,7 +42,7 @@ export default async function SunumlarPage() {
     <div className="space-y-8">
       <SayfaBasligi
         baslik="Sunumlar"
-        aciklama="Herkesin sunum klasörü. Sunumunu kendi klasörüne yükle; başkalarınınkine de bakabilirsin."
+        aciklama="Herkesin sunum klasörü."
         eylemler={
           <>
             {anahtar && <HocaLinkiKopyala adres={`${CANLI_ADRES}/hoca/${anahtar}`} />}

@@ -147,7 +147,7 @@ export function DuyurularIstemci({ kayitlar, benId, yonetebilir, admin }: Duyuru
     <div className="space-y-8">
       <SayfaBasligi
         baslik="Duyurular"
-        aciklama="Tüm grup üyelerinin ortak akışı. Acil ve toplantı duyuruları doğrudan Telegram grubuna iletilir."
+        aciklama="Grubun ortak akışı. Acil duyurular Telegram'a da gider."
         eylemler={
           <Button variant="primary" size="sm" onClick={yeniAc}>
             <Plus className="w-4 h-4" />
