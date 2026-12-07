@@ -337,6 +337,8 @@ export interface Meeting {
   presentation_url?: string | null;
   /** Hocayla birebir görüşmede hocanın adı; boşsa grup toplantısı (20261016000000_toplanti_hoca.sql). */
   hoca_adi?: string | null;
+  /** 'lisansustu': lisans kadrosu göremez (20261108000000_toplanti_kimler_icin.sql). */
+  kimler_icin?: 'herkes' | 'lisansustu';
   creator_id: string;
   created_at: string;
   updated_at?: string;

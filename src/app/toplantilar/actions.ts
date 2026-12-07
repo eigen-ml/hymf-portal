@@ -19,6 +19,8 @@ export interface ToplantiGirdisi {
   presentation_url: string;
   /** Hocayla birebir görüşmede hocanın adı; boş: grup toplantısı. Hiç gönderilmezse dokunulmaz. */
   hoca_adi?: string | null;
+  /** Kimler görür: 'herkes' ya da 'lisansustu' (lisans kadrosu göremez). Gönderilmezse dokunulmaz. */
+  kimler_icin?: 'herkes' | 'lisansustu';
   /** 0: tek toplantı. 1–20: aynı gün ve saatte bu kadar hafta daha eklenir. */
   tekrar_hafta?: number;
 }
@@ -37,7 +39,7 @@ const SURE_MAX_MS = 12 * 60 * 60 * 1000;
 const HAFTA_MS = 7 * 24 * 60 * 60 * 1000;
 
 /** Bildirim ve karşılaştırma için okunan alanlar. */
-const BILDIRIM_ALANLARI = 'title, meeting_date, ends_at, location, notes';
+const BILDIRIM_ALANLARI = 'title, meeting_date, ends_at, location, notes, kimler_icin';
 
 type TemizGirdi = {
   title: string;
@@ -47,6 +49,7 @@ type TemizGirdi = {
   notes: string | null;
   presentation_url: string | null;
   hoca_adi?: string | null;
+  kimler_icin?: 'herkes' | 'lisansustu';
 };
 
 function temizle(input: ToplantiDuzenlemesi): TemizGirdi | string {
@@ -92,6 +95,10 @@ function temizle(input: ToplantiDuzenlemesi): TemizGirdi | string {
     if (hoca.length > HOCA_MAX) return `Hoca adı ${HOCA_MAX} karakteri aşamaz.`;
     temiz.hoca_adi = hoca || null;
   }
+  if (input.kimler_icin !== undefined) {
+    if (input.kimler_icin !== 'herkes' && input.kimler_icin !== 'lisansustu') return 'Kimler için alanı geçersiz.';
+    temiz.kimler_icin = input.kimler_icin;
+  }
   return temiz;
 }
 
@@ -107,6 +114,9 @@ export async function toplantiEkle(input: ToplantiGirdisi): Promise<ActionSonucu
 
     const girdi = temizle(input);
     if (typeof girdi === 'string') return { ok: false, error: girdi };
+
+    // Lisans üye zaten Lisansüstü toplantıyı göremez; kendi eklediği herkese açık olur.
+    if (ben.kadro === 'lisans') girdi.kimler_icin = 'herkes';
 
     const tekrar = input.tekrar_hafta ?? 0;
     if (!Number.isInteger(tekrar) || tekrar < 0 || tekrar > TEKRAR_MAX) {
@@ -141,11 +151,13 @@ export async function toplantiEkle(input: ToplantiGirdisi): Promise<ActionSonucu
 /** Her üye düzenler (not dahil); RLS zorlar. Seri toplantıda yalnız bu hafta değişir. */
 export async function toplantiDuzenle(id: string, input: ToplantiDuzenlemesi): Promise<ActionSonucu> {
   try {
-    await requireMemberAction();
+    const ben = await requireMemberAction();
     if (typeof id !== 'string' || !UUID_REGEX.test(id)) return { ok: false, error: 'Geçersiz kayıt.' };
 
     const girdi = temizle(input);
     if (typeof girdi === 'string') return { ok: false, error: girdi };
+    // Lisans üye toplantının kime açık olduğunu değiştiremez.
+    if (ben.kadro === 'lisans') delete girdi.kimler_icin;
 
     const sb = await createClient();
     const { data: eski, error: okumaHatasi } = await sb.from('meetings').select(BILDIRIM_ALANLARI).eq('id', id).maybeSingle();

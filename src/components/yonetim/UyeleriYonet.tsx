@@ -40,8 +40,8 @@ export function UyeleriYonet({ profiles, advisorAssignments, hocaKadrosuKisitli,
   const onayBekleyenler = profiles.filter((p) => !p.is_approved && p.is_active);
   const uyeler = profiles.filter((p) => p.is_approved && p.is_active);
 
-  // Danışman atanmamış öğrenciler (danışmanlı kadrolardan)
-  const danismanliKadrolar = ['doktora', 'yuksek_lisans', 'lisans', 'gelistirici'];
+  // Danışman atanmamış öğrenciler. Lisans kadrosunun danışmanı yok, uyarıya girmez.
+  const danismanliKadrolar = ['doktora', 'yuksek_lisans', 'gelistirici'];
   const danismanAtanmamisOgrenciler = uyeler.filter((p) => {
     if (!danismanliKadrolar.includes(p.kadro ?? '')) return false;
     return !advisorAssignments.some((a) => a.student_id === p.id);
@@ -258,6 +258,9 @@ export function UyeleriYonet({ profiles, advisorAssignments, hocaKadrosuKisitli,
                         </div>
                       );
                     })()}
+                    {advisors.length === 0 && p.kadro === 'lisans' && (
+                      <div className="text-sm text-ink-3 mt-1">Danışman: yok</div>
+                    )}
                     {advisors.length > 0 && (
                       <div className="text-sm text-ink-3 mt-1">
                         Danışmanlar: {advisors.map((a) => (

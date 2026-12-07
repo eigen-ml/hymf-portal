@@ -188,7 +188,8 @@ export async function getDanismanPanosu(
 
     // Pano satırları
     const rows: PanoSatiri[] = [];
-    (students ?? []).forEach((student: ProfileSummary) => {
+    // Lisans öğrencilerinin gruptaki hocalarda danışmanı yok; danışmanlı öğrenci sayılmazlar.
+    (students ?? []).filter((s: ProfileSummary) => s.kadro !== 'lisans').forEach((student: ProfileSummary) => {
       const ws = workspaceMap.get(student.id);
       const studentPlans = planItems.filter((p) => p.workspace_id === ws?.id);
       const stats = panoSayilari(studentPlans);

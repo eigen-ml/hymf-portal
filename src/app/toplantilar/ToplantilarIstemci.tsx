@@ -21,6 +21,7 @@ export interface ToplantiKaydi {
   notes: string | null;
   presentation_url: string | null;
   hoca_adi?: string | null;
+  kimler_icin?: 'herkes' | 'lisansustu';
   creator_id: string;
   created_at: string;
   creator?: ProfileSummary | null;
@@ -50,6 +51,7 @@ function KayitKarti({
         <div className="flex flex-wrap items-center gap-2">
           <Rozet tone="bilgi">{zamanMetni(m)}</Rozet>
           {m.hoca_adi ? <Rozet tone="inceleme">Birebir · {m.hoca_adi}</Rozet> : <Rozet tone="notr">Grup</Rozet>}
+          {m.kimler_icin === 'lisansustu' && <Rozet tone="notr">Lisansüstü</Rozet>}
         </div>
 
         <div className="flex items-center gap-2 text-sm text-ink-3">
@@ -116,6 +118,8 @@ function KayitKarti({
 interface ToplantilarIstemciProps {
   /** meeting_date'e göre artan sıralı. */
   kayitlar: ToplantiKaydi[];
+  /** Kadrosu lisans olan üye: "Kimler için" seçimini görmez. */
+  lisansMi: boolean;
   /** Sunucuda alınan an; yaklaşan/geçmiş ayrımı bu anla yapılır (hydration uyumu için). */
   simdi: string;
   benId: string;
@@ -126,7 +130,7 @@ interface ToplantilarIstemciProps {
   formAcik?: boolean;
 }
 
-export function ToplantilarIstemci({ kayitlar, simdi, benId, yonetebilir, hocalar, formAcik }: ToplantilarIstemciProps) {
+export function ToplantilarIstemci({ kayitlar, simdi, benId, yonetebilir, hocalar, formAcik, lisansMi }: ToplantilarIstemciProps) {
   const router = useRouter();
   const simdiMs = Date.parse(simdi);
   // Bitmemiş toplantı (şu an süren dahil) yaklaşanlarda kalır.
@@ -228,6 +232,7 @@ export function ToplantilarIstemci({ kayitlar, simdi, benId, yonetebilir, hocala
         <ToplantiFormu
           mevcut={form.mevcut}
           hocalar={hocalar}
+          kimlerIcinSecimi={!lisansMi}
           varsayilanGun={gunISO(simdi)}
           onKapat={() => setForm(null)}
           onKaydedildi={kaydedildi}
