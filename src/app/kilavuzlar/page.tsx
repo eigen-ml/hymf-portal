@@ -71,6 +71,13 @@ export default async function Page() {
             </p>
             <p className="mt-1 text-sm text-ink-3">Sayfa</p>
           </li>
+          <li className="px-5 py-4 sm:px-6">
+            <Link href="/kilavuzlar/eduline" className="text-lg font-semibold text-ink hover:text-link">
+              Lisans öğrencileri: Eduline bilgisayarı
+            </Link>
+            <p className="mt-1 text-sm text-ink-2">Sunucuya bağlanma, kendi klasörünü açma ve dosya aktarma için kısa kılavuz.</p>
+            <p className="mt-1 text-sm text-ink-3">Sayfa</p>
+          </li>
           {pdfler.map((k) => (
             <li key={k.dosya} className="px-5 py-4 sm:px-6">
               <Link href={`/kilavuzlar/${encodeURIComponent(k.dosya)}`} className="text-lg font-semibold text-ink hover:text-link">
