@@ -33,8 +33,8 @@ export function NedirKutulari({ lisans }: { lisans: boolean }) {
           <Kod>KPOINTS</Kod>: Brillouin bölgesini örnekleyen k noktaları.
         </li>
         <li>
-          <Kod>POTCAR</Kod>: her element için potansiyel dosyası. VASP lisanslı bir programdır, POTCAR dosyalarını sitede
-          paylaşamıyoruz.
+          <Kod>POTCAR</Kod>: her element için potansiyel dosyası. Hepsi Dosyalar sekmesindeki POTCAR bölümünden indirilir.
+          VASP lisanslı bir programdır, dosyaları grup dışıyla paylaşma.
         </li>
         <li>Hesap bitince sonuçlar <Kod>OUTCAR</Kod> ve <Kod>CONTCAR</Kod> gibi dosyalara yazılır.</li>
         <li>

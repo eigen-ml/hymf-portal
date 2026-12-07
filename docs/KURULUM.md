@@ -65,6 +65,9 @@ SQL Editor'de yapın.
   sunucuda okunur, `/kilavuzlar` → TRUBA bağlantısı → "VASP'ı kendi hesabına kurma" kartındaki indirme
   düğmesine gider (sayfa yalnız üyelere açık). Repoya yazılmaz; tanımsızsa düğmenin yerinde "Paket
   bağlantısı henüz eklenmedi" notu çıkar. Kılavuzun kodu `src/app/kilavuzlar/TrubaBaglanti.tsx`.
+- `POTCAR_URL` (production + preview): `pseudoPOT` (POTCAR) klasörünün Drive bağlantısı, https ile başlamalı.
+  `/kilavuzlar` → Dosyalar sekmesindeki POTCAR bölümünün indirme düğmesine gider. Repoya yazılmaz (repo herkese
+  açık, VASP lisansı); tanımsızsa "POTCAR bağlantısı henüz eklenmedi" notu çıkar.
 - `TELEGRAM_BOT_TOKEN` ve `TELEGRAM_CHAT_ID` yalnız **Production**'da. Duyurular ve grup toplantısı
   bildirimleri (ekleme, saat/yer değişikliği, iptal) bununla gider. Tanımlı olmayan ortamda (yerel,
   preview) gönderim atlanır ve yalnız loglanır.

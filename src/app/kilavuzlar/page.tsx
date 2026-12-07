@@ -38,6 +38,8 @@ export default async function Page() {
 
   // Lisanslı VASP paketinin Drive bağlantısı repoda durmaz; Vercel'de VASP_PAKET_URL. Sayfa yalnız üyelere açık.
   const vaspPaketUrl = process.env.VASP_PAKET_URL?.trim();
+  // POTCAR klasörünün (pseudoPOT) Drive bağlantısı. Repoya konmaz (repo herkese açık, VASP lisansı); Vercel'de POTCAR_URL.
+  const potcarUrl = process.env.POTCAR_URL?.trim().startsWith('https://') ? process.env.POTCAR_URL.trim() : undefined;
 
   const pdfler = KILAVUZLAR.filter((k) => k.tur === 'pdf');
   const paketler = KILAVUZLAR.filter((k) => k.tur === 'paket');
@@ -186,10 +188,26 @@ export default async function Page() {
         </ul>
       </Panel>
 
-      <Uyari tone="bilgi" baslik="POTCAR">
-        POTCAR dosyaları VASP paketindeki <Kod>pseudoPOT</Kod> klasöründe (ör. <Kod>pseudoPOT/PP_GGA/Si/POTCAR</Kod>). VASP
-        lisansı gereği burada ayrıca paylaşılmıyor.
-      </Uyari>
+      <Panel baslik="POTCAR">
+        <div className="space-y-3 text-sm leading-relaxed text-ink-2">
+          <p>
+            POTCAR dosyaları <Kod>pseudoPOT</Kod> klasöründe, elementin adıyla (ör. <Kod>pseudoPOT/PP_GGA/Si/POTCAR</Kod>).
+            VASP paketinin içinde de var.
+          </p>
+          <p>
+            Bu dosyalar grubumuzun VASP lisansı kapsamındadır. Bağlantıyı ve dosyaları grup dışında kimseyle paylaşma, başka
+            bir yere yükleme.
+          </p>
+          {potcarUrl ? (
+            <a href={potcarUrl} target="_blank" rel="noopener noreferrer" className={buttonClass({ variant: 'primary' })}>
+              <Download className="size-4" aria-hidden="true" />
+              POTCAR klasörünü indir (yalnız grup üyeleri)
+            </a>
+          ) : (
+            <Uyari tone="uyari">POTCAR bağlantısı henüz eklenmedi, Ata&apos;ya yazın.</Uyari>
+          )}
+        </div>
+      </Panel>
     </div>
   );
 
