@@ -37,6 +37,24 @@ function mesajlariAl(govde: unknown): Mesaj[] | null {
 
 const json = (mesaj: string, status: number) => Response.json({ hata: mesaj }, { status });
 
+/** Modelden dönen hatayı sunucu günlüğüne yazar (anahtar ve soru yazılmaz) ve kullanıcıya türüne göre mesaj verir. */
+function modelHatasi(e: unknown, asama: string): Response {
+  const status = typeof (e as { status?: unknown })?.status === 'number' ? (e as { status: number }).status : null;
+  const ad = e instanceof Error ? e.name : typeof e;
+  const ileti = (e instanceof Error ? e.message : String(e)).replace(/key=[^&\s"]+/gi, 'key=***').slice(0, 600);
+  console.error(`[yardim] ${asama} hatası`, { status, ad, ileti, model: process.env.GEMINI_MODEL });
+
+  if (status === 429) {
+    return json('Model şu an kota sınırında, bir dakika sonra tekrar dene. Sürerse Ata\'ya haber ver.', 503);
+  }
+  if (status === 404) return json('Model adı geçersiz görünüyor. Ata\'ya haber ver.', 502);
+  if (status === 400 || status === 401 || status === 403) {
+    return json('Model anahtarı ya da bölge sorunu var. Ata\'ya haber ver.', 502);
+  }
+  if (status !== null && status >= 500) return json('Model sunucusu şu an yanıt vermiyor, biraz sonra dene.', 502);
+  return json('Model yanıt vermedi, biraz sonra dene.', 502);
+}
+
 export async function POST(request: Request) {
   const profil = await getMevcutProfil();
   if (!isMember(profil)) return json('Giriş yapman gerekiyor.', 401);
@@ -69,8 +87,8 @@ export async function POST(request: Request) {
       contents: mesajlar.map((m) => ({ role: m.rol, parts: [{ text: m.metin }] })),
       config: { systemInstruction: SISTEM, temperature: 0.2, maxOutputTokens: 1500 },
     });
-  } catch {
-    return json('Model yanıt vermedi, biraz sonra dene.', 502);
+  } catch (e) {
+    return modelHatasi(e, 'çağrı');
   }
 
   const kodla = new TextEncoder();
@@ -80,7 +98,11 @@ export async function POST(request: Request) {
         for await (const parca of akis) {
           if (parca.text) kontrol.enqueue(kodla.encode(parca.text));
         }
-      } catch {
+      } catch (e) {
+        console.error('[yardim] akış kesildi', {
+          status: (e as { status?: unknown })?.status,
+          ileti: e instanceof Error ? e.message.slice(0, 300) : String(e),
+        });
         kontrol.enqueue(kodla.encode('\n\n(Yanıt yarıda kesildi, tekrar dene.)'));
       }
       kontrol.close();
