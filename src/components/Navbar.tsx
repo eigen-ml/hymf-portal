@@ -10,7 +10,7 @@ import { DEMO_MODU } from '@/lib/demo';
 import { isMember } from '@/lib/yetki';
 import { KADRO_ETIKETI } from '@/lib/etiketler';
 import { cn } from '@/lib/cn';
-import { BasHarfAvatar, MarkaIsareti, YetkiRozeti, buttonClass } from '@/components/ui';
+import { BasHarfAvatar, GrupLogosu, YetkiRozeti, buttonClass } from '@/components/ui';
 import { useAcilir } from '@/components/ui/useAcilir';
 import { TemaSecici } from '@/components/TemaSecici';
 
@@ -146,7 +146,7 @@ export function Navbar() {
 
       <div className="mx-auto flex h-16 max-w-6xl items-center gap-3 px-4 sm:px-6 lg:gap-4">
         <Link href="/" className="flex shrink-0 items-center gap-2.5 rounded-lg text-ink" aria-label="HYMF Portal, ana sayfa">
-          <MarkaIsareti />
+          <GrupLogosu genislik={44} ustte />
           <span className="font-serif text-xl leading-none">
             HYMF <span className="font-medium text-ink-2">Portal</span>
           </span>

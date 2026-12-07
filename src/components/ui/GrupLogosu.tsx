@@ -8,8 +8,8 @@ const EN = 1000;
 const BOY = 1000;
 
 /**
- * Grubun yuvarlak logosu. Küçük boyda okunmadığı için Navbar ve sekme simgesinde kullanılmaz,
- * orada `MarkaIsareti` (Ψ) kalır. Arkasına kutu veya gölge konmaz.
+ * Grubun yuvarlak logosu. Navbar ve sekme simgesi dahil her yerde bu kullanılır (Ata, 7 Ara 2026).
+ * Arkasına kutu veya gölge konmaz.
  */
 export function GrupLogosu({
   genislik,
