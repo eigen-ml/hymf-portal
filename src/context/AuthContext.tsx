@@ -1,11 +1,12 @@
 'use client';
 
-import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useState, useSyncExternalStore } from 'react';
 import { useRouter } from 'next/navigation';
 import { Profile, UserRole } from '@/types/database';
 import { INITIAL_PROFILES } from '@/lib/mockData';
 import { createClient } from '@/lib/supabase/client';
 import { DEMO_MODU } from '@/lib/demo';
+import { ONIZLEME_CEREZI, onizlemeKadrosu, onizlemeUygula, type OnizlemeKadro } from '@/lib/onizleme';
 import { isAdmin as checkIsAdmin, isSuperadmin as checkIsSuperadmin, isHoca as checkIsHoca, eskiRol } from '@/lib/yetki';
 
 interface AuthContextType {
@@ -17,6 +18,11 @@ interface AuthContextType {
   isHoca: boolean;
   /** @deprecated kadro ve yetki kullanın. Eski sayfalar için: hoca → 'hoca', admin/superadmin → 'yonetici', diğer → 'arastirmaci' */
   role: UserRole;
+  /** Yönetici önizleme modunda seçili kadro; yoksa null. `profile` bu durumda o kadronun üyesi gibi görünür. */
+  onizleme: OnizlemeKadro | null;
+  /** Gerçek hesap yönetici mi (önizlemedeyken `isAdmin` false olur, seçiciyi göstermek için bu kullanılır). */
+  gercekAdmin: boolean;
+  onizlemeAyarla: (kadro: OnizlemeKadro | null) => void;
   loginAs: (profileId: string) => void;
   logout: () => Promise<void>;
   refreshProfile: () => Promise<void>;
@@ -46,6 +52,20 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const [profile, setProfile] = useState<Profile | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  // Çerez yalnız tarayıcıda okunur; sunucu çıktısı null olduğundan hidrasyon sonrası güncellenir.
+  const onizleme = useSyncExternalStore(
+    () => () => {},
+    () => onizlemeKadrosu(document.cookie.split('; ').find((c) => c.startsWith(`${ONIZLEME_CEREZI}=`))?.split('=')[1]),
+    () => null
+  );
+
+  const onizlemeAyarla = (kadro: OnizlemeKadro | null) => {
+    document.cookie = kadro
+      ? `${ONIZLEME_CEREZI}=${kadro}; path=/; SameSite=Lax`
+      : `${ONIZLEME_CEREZI}=; path=/; max-age=0; SameSite=Lax`;
+    // Sunucu sayfaları çerezi yeniden okusun diye tam yenileme (router.refresh sayfayı güncellemedi).
+    window.location.reload();
+  };
 
   const loadProfile = useCallback(async (userId: string) => {
     try {
@@ -155,21 +175,26 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     setProfile(newProfile);
   };
 
-  const role = eskiRol(profile);
-  const isAdmin = checkIsAdmin(profile);
-  const isSuperadmin = checkIsSuperadmin(profile);
-  const isHoca = checkIsHoca(profile);
+  const gorunen = onizlemeUygula(profile, onizleme);
+  const role = eskiRol(gorunen);
+  const isAdmin = checkIsAdmin(gorunen);
+  const isSuperadmin = checkIsSuperadmin(gorunen);
+  const isHoca = checkIsHoca(gorunen);
+  const gercekAdmin = checkIsAdmin(profile);
 
   return (
     <AuthContext.Provider
       value={{
-        profile,
+        profile: gorunen,
         isLoading,
         isDemo: DEMO_MODU,
         isAdmin,
         isSuperadmin,
         isHoca,
         role,
+        onizleme: gorunen === profile ? null : onizleme,
+        gercekAdmin,
+        onizlemeAyarla,
         loginAs,
         logout,
         refreshProfile,

@@ -4,7 +4,9 @@ import { cache } from 'react';
 import { redirect } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
 import type { Profile } from '@/types/database';
-import { isMember } from '@/lib/yetki';
+import { isAdmin, isMember } from '@/lib/yetki';
+import { ONIZLEME_CEREZI, onizlemeKadrosu, onizlemeUygula } from '@/lib/onizleme';
+import { cookies } from 'next/headers';
 
 export interface OturumKullanicisi {
   id: string;
@@ -35,7 +37,8 @@ export const getOturumKullanicisi = cache(async (): Promise<OturumKullanicisi | 
   };
 });
 
-export const getMevcutProfil = cache(async (): Promise<Profile | null> => {
+/** Veritabanındaki gerçek profil. Yazma işlemleri bunu kullanır; önizleme modundan etkilenmez. */
+export const getGercekProfil = cache(async (): Promise<Profile | null> => {
   const kullanici = await getOturumKullanicisi();
   if (!kullanici) {
     return null;
@@ -50,6 +53,19 @@ export const getMevcutProfil = cache(async (): Promise<Profile | null> => {
 
   return (data as Profile) || null;
 });
+
+/** Sayfalar bunu kullanır: yönetici önizleme modundaysa seçtiği kadronun üyesi gibi görünür. */
+export const getMevcutProfil = cache(async (): Promise<Profile | null> => {
+  const profil = await getGercekProfil();
+  const kadro = onizlemeKadrosu((await cookies()).get(ONIZLEME_CEREZI)?.value);
+  return onizlemeUygula(profil, kadro);
+});
+
+/** Yönetici önizleme modundaysa seçili kadro, değilse null. */
+export async function getOnizlemeKadrosu() {
+  const kadro = onizlemeKadrosu((await cookies()).get(ONIZLEME_CEREZI)?.value);
+  return kadro && isAdmin(await getGercekProfil()) ? kadro : null;
+}
 
 export async function requireMember(): Promise<Profile> {
   const profil = await getMevcutProfil();
@@ -71,7 +87,11 @@ export async function requireMember(): Promise<Profile> {
 
 /** Server action'lar için: yönlendirmek yerine hata fırlatır (action'lar try/catch içinde çağırır). */
 export async function requireMemberAction(): Promise<Profile> {
-  const profil = await getMevcutProfil();
+  const profil = await getGercekProfil();
+
+  if (await getOnizlemeKadrosu()) {
+    throw new Error('Önizleme modunda kayıt yapılamaz. Hesap menüsünden önizlemeyi kapat.');
+  }
 
   if (!profil) {
     throw new Error('Bu işlem için oturum açmanız gerekir.');
@@ -89,7 +109,7 @@ export async function requireMemberAction(): Promise<Profile> {
 }
 
 export async function requireAdminAction(): Promise<Profile> {
-  const profil = await getMevcutProfil();
+  const profil = await getGercekProfil();
 
   if (!profil) {
     throw new Error('Bu işlem için oturum açmanız gerekir.');
