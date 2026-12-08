@@ -221,7 +221,7 @@ export function GirisDosyalari({ lisans = false }: { lisans?: boolean }) {
             <Link href="/kilavuzlar/eduline#calistir" className="text-link underline">
               Eduline sayfasındaki 6. adım
             </Link>
-            : relax&apos;ı <Kod>sbatch walk_z</Kod>, diğer hesapları <Kod>sbatch walk_std</Kod> ile gönder.
+            : relax, strain ve yakınsamayı <Kod>sbatch walk_z</Kod>, diğer hesapları <Kod>sbatch walk_std</Kod> ile gönder.
           </>
         ) : (
           <>

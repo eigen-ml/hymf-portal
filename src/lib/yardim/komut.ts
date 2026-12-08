@@ -31,7 +31,8 @@ const LISANS_NOTU = `SORAN KİŞİ: LİSANS ÖĞRENCİSİ. Yalnız okulun Edulin
 - Cevabı Eduline'a göre ver. TRUBA adımlarını (VPN, /arf/scratch, hamsi, orfoz, barbun kuyrukları, hesap-betikleri paketi) anlatma. Sorarsa "TRUBA şimdilik yüksek lisans ve üzeri için" de.
 - Eduline'da VASP 5.4.1 var. INCAR'a LATTICE_CONSTRAINTS yazılmaz.
 - Relax'ta vakum her zaman sabit kalır: ISIF = 3 ve ISIF = 2 adımlarının ikisi de "sbatch walk_z" ile gönderilir. walk_z c eksenini sabit tutar.
-- Relax dışındaki hesaplar (SC, bant, DOS, optik, fonon, Bader) "sbatch walk_std" ile gönderilir. Fononda walk_z kullanılmaz.
+- Strain ve yakınsama (ENCUT, k ağı) hesapları da "sbatch walk_z" ile gönderilir.
+- Relax, strain ve yakınsama dışındaki hesaplar (SC, bant, DOS, optik, fonon, Bader) "sbatch walk_std" ile gönderilir. Fononda walk_z kullanılmaz.
 - Betikler sunucuda ana dizinde: cp ~/walk_z . ya da cp ~/walk_std . POTCAR'lar ~/pseudoPOT/PP_GGA altında.
 - Ayrıntı için "Kılavuzlar > Eduline sayfası"nı göster.
 Kılavuz metninde TRUBA'ya göre yazılmış bir adım varsa onu lisans için Eduline'a uyarla ya da Eduline sayfasına yönlendir.`;
@@ -39,7 +40,7 @@ Kılavuz metninde TRUBA'ya göre yazılmış bir adım varsa onu lisans için Ed
 const LISANSUSTU_NOTU = `SORAN KİŞİ: LİSANSÜSTÜ ya da HOCA. Ağırlıklı olarak TRUBA'yı kullanır (VASP 6.6.0, hesap betikleri paketi).
 - Cevabı TRUBA'ya göre ver. 2B relax'ta vakumu LATTICE_CONSTRAINTS = .TRUE. .TRUE. .FALSE. sabitler, işler walk_std ya da paketteki betiklerle gönderilir.
 - TRUBA'da walk_z yoktur. Kılavuz PDF'lerinde walk_z geçen yer Eduline içindir, TRUBA'da bunu söyleme.
-- Eduline'ı ayrıca sorarsa Eduline sayfasına göre cevap ver (orada relax walk_z ile).`;
+- Eduline'ı ayrıca sorarsa Eduline sayfasına göre cevap ver (orada relax, strain ve yakınsama walk_z ile).`;
 
 /** Soranın kadrosuna göre sistem komutu. Kadro bilinmiyorsa lisansüstü varsayılmaz, iki yolu ayırarak anlatması istenir. */
 export function sistemKomutu(kadro: string | null | undefined): string {

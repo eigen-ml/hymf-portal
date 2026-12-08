@@ -1,6 +1,6 @@
 #!/bin/bash
 # HYMF walk_z, EDULINE (okul sunucusu) için.
-# c ekseni (vakum) sabit VASP. 2B relax'ın iki adımı (ISIF = 3 ve ISIF = 2) bununla gönderilir. TRUBA'da walk_z yoktur.
+# c ekseni (vakum) sabit VASP. 2B relax'ın iki adımı (ISIF = 3 ve ISIF = 2), strain ve yakınsama hesapları bununla gönderilir. TRUBA'da walk_z yoktur.
 # Sunucudaki ~/walk_z'den alındı (8 Ara 2026), kişisel e-posta ve iş adı satırları çıkarıldı.
 # Sunucuda hazır durur: hesap klasöründe "cp ~/walk_z ." yeterli. İş adını değiştir, "sbatch walk_z" ile gönder.
 #

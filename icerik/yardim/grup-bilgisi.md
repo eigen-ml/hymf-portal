@@ -12,6 +12,7 @@ Bu not kılavuz sayfalarını tamamlar. Sayfalarda olan bilgi burada tekrarlanma
 ## Grubun kararları
 - walk dosyaları TRUBA ve Eduline'da farklıdır, birinin dosyası ötekinde çalışmaz. Eduline'da walk_std (VASP 5.4.1) ve walk_z var. TRUBA'da yalnız walk_std (VASP 6.6.0) var, walk_z yoktur.
 - Relax'ta vakum her zaman sabit kalır. Eduline'da relax'ın iki adımı (ISIF = 3 ve ISIF = 2) walk_z ile gönderilir, walk_z c eksenini (vakum yönü) sabit tutar. TRUBA'da vakumu INCAR'daki LATTICE_CONSTRAINTS = .TRUE. .TRUE. .FALSE. sabitler, iş walk_std ile gider.
+- Eduline'da strain ve yakınsama (ENCUT, k ağı) hesapları da walk_z ile gönderilir.
 - SC, bant, DOS, optik ve Bader hesapları iki sunucuda da walk_std ile çalıştırılır.
 - Hesap kılavuzu PDF'leri Eduline'daki hesaplardan yazıldı. İçlerinde walk_z geçen yer TRUBA için geçerli değil.
 - Fonon hesabında walk_z kullanılmaz, walk_std kullanılır. fonon.pdf'in 4. adımı hâlâ "walk_z dosyasını atın" diyor. Bu eski, doğrusu walk_std. Soran fonon.pdf'e göre yaparsa uyar.

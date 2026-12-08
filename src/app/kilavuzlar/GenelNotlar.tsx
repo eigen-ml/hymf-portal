@@ -31,7 +31,7 @@ const YOL: YolAdimi[] = [
 const YOL_LISANS: YolAdimi[] = [
   { ad: 'Eduline', ne: 'Bağlan, kendi klasörünü aç', hedef: '/kilavuzlar/eduline', Ikon: Cpu },
   { ad: 'Giriş dosyaları', ne: 'POSCAR, POTCAR, KPOINTS, INCAR: elle', hedef: 'giris', Ikon: FileCode },
-  { ad: 'İlk hesap', ne: 'Relax walk_z ile, gerisi walk_std ile', hedef: '/kilavuzlar/eduline#calistir', Ikon: Send },
+  { ad: 'İlk hesap', ne: 'Relax, strain, yakınsama walk_z ile', hedef: '/kilavuzlar/eduline#calistir', Ikon: Send },
   { ad: 'Hesap kılavuzları', ne: 'Bant, DOS, fonon, optik, Bader', hedef: 'kilavuzlar', Ikon: BookOpen },
 ];
 
