@@ -132,6 +132,16 @@ export default async function Page() {
   // Betikler grubun TRUBA betikleri; paketteki -A satırı ve VASP yolu bu sayfadaki kuruluma göre ayarlandı.
   const dosyalar = (
     <div className="space-y-8">
+      {lisans && (
+        <Uyari tone="uyari" baslik="Hesap betikleri TRUBA için">
+          Eduline&apos;da <Kod>walk_std</Kod> ve <Kod>walk_z</Kod> sunucuda hazır, buradaki paketi indirmene gerek yok.
+          Nasıl kopyalanacağı{' '}
+          <Link href="/kilavuzlar/eduline#calistir" className="text-link underline">
+            Eduline sayfasında
+          </Link>
+          . POTCAR bölümü sana da lazım.
+        </Uyari>
+      )}
       <Panel baslik="Hesap betikleri" govdeSinifi="p-0">
         <ul className="divide-y divide-line">
           {paketler.map((k) => (
@@ -224,6 +234,7 @@ export default async function Page() {
         nedir={<NedirKutulari lisans={lisans} />}
         dosyalar={dosyalar}
         baslangicSekmesi={lisans ? 'kilavuzlar' : undefined}
+        lisans={lisans}
       />
     </div>
   );

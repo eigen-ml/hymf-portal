@@ -138,6 +138,8 @@ LCHARG = .TRUE.`,
     notlar: [
       'Birinci adımın CONTCAR dosyası ikinci adımın POSCAR dosyası olur. İki adım ayrı klasörlerde gönderilir.',
       'İki INCAR farklı kaynaklardan. Birincisi genel bir örnek, ikincisi yük yoğunluğu farkı kılavuzundan.',
+      'Relax\'ta vakum (c ekseni) her zaman sabit kalır. TRUBA\'da bunu LATTICE_CONSTRAINTS satırı yapar.',
+      'Eduline\'da VASP 5.4.1 var, LATTICE_CONSTRAINTS orada yok. Satırı INCAR\'dan sil, iki adımı da sbatch walk_z ile gönder. walk_z c eksenini sabit tutar.',
     ],
   },
   {
