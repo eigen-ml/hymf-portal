@@ -1,0 +1,24 @@
+#!/bin/bash
+# HYMF walk_z, EDULINE (okul sunucusu) için.
+# c ekseni (vakum) sabit VASP. 2B relax'ın iki adımı (ISIF = 3 ve ISIF = 2) bununla gönderilir. TRUBA'da walk_z yoktur.
+# Sunucudaki ~/walk_z'den alındı (8 Ara 2026), kişisel e-posta ve iş adı satırları çıkarıldı.
+# Sunucuda hazır durur: hesap klasöründe "cp ~/walk_z ." yeterli. İş adını değiştir, "sbatch walk_z" ile gönder.
+#
+#SBATCH --cluster=xcat
+#SBATCH --partition=research
+#SBATCH --account=research
+#SBATCH --job-name=hesap
+#SBATCH --nodes 1
+#SBATCH --ntasks 8
+
+#SBATCH --output=slurm-%j.out
+#SBATCH --error=slurm-%j.err
+
+ulimit -s unlimited
+ulimit -l unlimited
+ulimit -m unlimited
+
+source /opt/intel/compilers_and_libraries_2017/linux/bin/compilervars.sh intel64
+source /opt/intel/compilers_and_libraries_2017.5.239/linux/mpi/intel64/bin/mpivars.sh
+
+time mpirun /opt/vasp_z/bin/vasp_std

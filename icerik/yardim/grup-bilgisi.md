@@ -10,11 +10,15 @@ Bu not kılavuz sayfalarını tamamlar. Sayfalarda olan bilgi burada tekrarlanma
 - Soruyu soranın lisans mı lisansüstü mü olduğunu bilmiyorsan, cevabı iki yol için ayrı ver ya da hangisi olduğunu sor.
 
 ## Grubun kararları
-- 2B yapıda önce walk_z ile relax yapılır. walk_z c eksenini (vakum yönü) sabit tutar. SC, bant, DOS ve optik hesapları walk_std ile çalıştırılır.
+- walk dosyaları TRUBA ve Eduline'da farklıdır, birinin dosyası ötekinde çalışmaz. Eduline'da walk_std (VASP 5.4.1) ve walk_z var. TRUBA'da yalnız walk_std (VASP 6.6.0) var, walk_z yoktur.
+- Relax'ta vakum her zaman sabit kalır. Eduline'da relax'ın iki adımı (ISIF = 3 ve ISIF = 2) walk_z ile gönderilir, walk_z c eksenini (vakum yönü) sabit tutar. TRUBA'da vakumu INCAR'daki LATTICE_CONSTRAINTS = .TRUE. .TRUE. .FALSE. sabitler, iş walk_std ile gider.
+- SC, bant, DOS, optik ve Bader hesapları iki sunucuda da walk_std ile çalıştırılır.
+- Hesap kılavuzu PDF'leri Eduline'daki hesaplardan yazıldı. İçlerinde walk_z geçen yer TRUBA için geçerli değil.
 - Fonon hesabında walk_z kullanılmaz, walk_std kullanılır. fonon.pdf'in 4. adımı hâlâ "walk_z dosyasını atın" diyor. Bu eski, doğrusu walk_std. Soran fonon.pdf'e göre yaparsa uyar.
 - Eduline'daki VASP eski bir sürümdür. Orada INCAR'a `LATTICE_CONSTRAINTS` yazılmaz, c eksenini walk_z sabitler. TRUBA'daki VASP'ta (6.x) bu satır kılavuzdaki gibi kullanılabilir.
 - Eduline'da her lisans öğrencisinin klasörünü grup yöneticisi açar. Öğrenci kendi ana klasörünü açmaz, içine hesap alt klasörleri açar.
-- İşler sbatch ile kuyruğa verilir. walk_z içinde `#SBATCH -w cn2` gibi bir satır işin hangi düğümde çalışacağını belirler (cn2, cn3 gibi). Hangisinin yazılacağını Ata gösterir.
+- Eduline'da işler sbatch ile kuyruğa verilir, research bölümüne (cn3-cn7 düğümleri) gider. Betiğe -w ile düğüm adı yazılmaz. walk_std ve walk_z sunucuda ana dizinde hazırdır, hesap klasörüne "cp ~/walk_z ." ile kopyalanır. İşin durumu squeue ile görülür.
+- Eduline'da herkes aynı kullanıcıyla (user2) girer, herkesin ana dizinde kendi klasörü vardır (baş harf ve soyadı, örneğin abozturk). POTCAR'lar ~/pseudoPOT altında, PP_GGA ve PP_LDA diye ikiye ayrılır.
 - Bir klasörde tek hesap olur. Sonraki hesaba başlarken CONTCAR yeni klasöre POSCAR adıyla kopyalanır.
 
 ## POTCAR ve lisans
