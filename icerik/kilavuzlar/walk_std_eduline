@@ -1,6 +1,6 @@
 #!/bin/bash
 # HYMF walk_std, EDULINE (okul sunucusu) için. TRUBA'daki walk_std ile aynı dosya değildir.
-# VASP 5.4.1. Relax dışındaki hesaplar (SC, bant, DOS, optik, fonon, Bader) bununla gönderilir.
+# VASP 5.4.1. Relax, strain ve yakınsama dışındaki hesaplar (SC, bant, DOS, optik, fonon, Bader) bununla gönderilir.
 # Sunucudaki ~/walk_std'den alındı (8 Ara 2026), kişisel e-posta ve iş adı satırları çıkarıldı.
 # Sunucuda hazır durur: hesap klasöründe "cp ~/walk_std ." yeterli. İş adını değiştir, "sbatch walk_std" ile gönder.
 #

@@ -170,7 +170,7 @@ Gamma
             Relax&apos;ta vakum her zaman sabit kalır, ISIF = 3 ve ISIF = 2 adımlarının ikisi de <Kod>walk_z</Kod> ile gider.
           </li>
           <li>
-            Kalan hesapların hepsini (SC, bant, DOS, optik) <Kod>walk_std</Kod> ile çalıştır.
+            Strain ve yakınsama (ENCUT, k ağı) hesapları da <Kod>walk_z</Kod> ile gider. Kalan hesapların hepsini (SC, bant, DOS, optik) <Kod>walk_std</Kod> ile çalıştır.
           </li>
         </ol>
         <Uyari tone="bilgi" baslik="Eduline'da eski VASP var">
@@ -189,7 +189,7 @@ Gamma
           }
         />
         <p>
-          Relax dışındaki hesaplarda aynısını <Kod>walk_std</Kod> ile yap. Betiğin içi şöyle (<Kod>walk_z</Kod>, yorum satırları
+          Relax, strain ve yakınsama dışındaki hesaplarda aynısını <Kod>walk_std</Kod> ile yap. Betiğin içi şöyle (<Kod>walk_z</Kod>, yorum satırları
           çıkarıldı):
         </p>
         <CodeBlock

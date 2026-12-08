@@ -158,7 +158,7 @@ export async function Pano({ ben }: { ben: Profile }) {
 const LISANS_ADIMLARI: { ad: string; ne: string; href: string }[] = [
   { ad: "Eduline'a bağlan", ne: 'Okul bilgisayarına giriş ve kendi klasörün', href: '/kilavuzlar/eduline' },
   { ad: 'Giriş dosyalarını hazırla', ne: 'POSCAR, POTCAR, KPOINTS, INCAR', href: '/kilavuzlar#giris' },
-  { ad: 'Relax', ne: 'İki adım da walk_z ile, vakum sabit', href: '/kilavuzlar/eduline#calistir' },
+  { ad: 'Relax', ne: 'Relax, strain, yakınsama walk_z ile, vakum sabit', href: '/kilavuzlar/eduline#calistir' },
   { ad: 'Diğer hesaplar', ne: 'Bant, DOS, optik, fonon: walk_std ile', href: '/kilavuzlar#kilavuzlar' },
 ];
 

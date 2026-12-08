@@ -86,7 +86,7 @@ export default async function Page() {
         </p>
         {lisans ? (
           <p>
-            Eduline&apos;da relax&apos;ın iki adımı <Kod>walk_z</Kod> ile, diğer hesaplar <Kod>walk_std</Kod> ile gider.
+            Eduline&apos;da relax (iki adımı da), strain ve yakınsama <Kod>walk_z</Kod> ile, diğer hesaplar <Kod>walk_std</Kod> ile gider.
             Fononda <Kod>walk_z</Kod> kullanılmaz.
           </p>
         ) : (
