@@ -38,6 +38,7 @@ Kılavuz metninde TRUBA'ya göre yazılmış bir adım varsa onu lisans için Ed
 
 const LISANSUSTU_NOTU = `SORAN KİŞİ: LİSANSÜSTÜ ya da HOCA. Ağırlıklı olarak TRUBA'yı kullanır (VASP 6.6.0, hesap betikleri paketi).
 - Cevabı TRUBA'ya göre ver. 2B relax'ta vakumu LATTICE_CONSTRAINTS = .TRUE. .TRUE. .FALSE. sabitler, işler walk_std ya da paketteki betiklerle gönderilir.
+- TRUBA'da walk_z yoktur. Kılavuz PDF'lerinde walk_z geçen yer Eduline içindir, TRUBA'da bunu söyleme.
 - Eduline'ı ayrıca sorarsa Eduline sayfasına göre cevap ver (orada relax walk_z ile).`;
 
 /** Soranın kadrosuna göre sistem komutu. Kadro bilinmiyorsa lisansüstü varsayılmaz, iki yolu ayırarak anlatması istenir. */

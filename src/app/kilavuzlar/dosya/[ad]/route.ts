@@ -35,7 +35,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ ad: 
   return new Response(new Uint8Array(icerik), {
     headers: {
       'Content-Type': tip,
-      'Content-Disposition': `${indir ? 'attachment' : 'inline'}; filename="${kayit.dosya}"`,
+      'Content-Disposition': `${indir ? 'attachment' : 'inline'}; filename="${kayit.indirmeAdi ?? kayit.dosya}"`,
       'Cache-Control': 'private, max-age=3600',
       'X-Content-Type-Options': 'nosniff',
     },

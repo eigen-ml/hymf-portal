@@ -9,6 +9,10 @@ export interface KilavuzDosyasi {
   /** Sayfa sayısı (PDF) veya kısa tür bilgisi. */
   bilgi: string;
   tur: 'pdf' | 'veri' | 'ovpn' | 'sunum' | 'paket';
+  /** İndirilen dosyanın adı, dosya adından farklıysa (ör. walk_std_eduline → walk_std). */
+  indirmeAdi?: string;
+  /** Yalnız bir sunucuya ait dosya. Kılavuzlar sayfası kadroya göre sıralar. */
+  sunucu?: 'truba' | 'eduline';
 }
 
 export const KILAVUZLAR: readonly KilavuzDosyasi[] = [
@@ -77,10 +81,29 @@ export const KILAVUZLAR: readonly KilavuzDosyasi[] = [
   },
   {
     dosya: 'walk_std',
-    baslik: 'walk_std',
-    aciklama: 'Gerçek hesap için iş betiği (orfoz kuyruğu, 56 çekirdek, 1 gün). Kılavuzlardaki "sbatch walk_std" bu. Si testindeki job.sh ile karıştırmayın.',
+    baslik: 'walk_std (TRUBA)',
+    aciklama: 'TRUBA\'da gerçek hesap için iş betiği (orfoz kuyruğu, 56 çekirdek, 1 gün, VASP 6.6.0). Eduline\'daki walk_std ile aynı dosya değil. Si testindeki job.sh ile karıştırmayın.',
     bilgi: 'SLURM iş betiği',
     tur: 'veri',
+    sunucu: 'truba',
+  },
+  {
+    dosya: 'walk_std_eduline',
+    indirmeAdi: 'walk_std',
+    baslik: 'walk_std (Eduline)',
+    aciklama: 'Eduline\'da relax dışındaki hesaplar için (VASP 5.4.1). Sunucuda ~/walk_std olarak hazır, kopyalaman yeterli.',
+    bilgi: 'SLURM iş betiği',
+    tur: 'veri',
+    sunucu: 'eduline',
+  },
+  {
+    dosya: 'walk_z_eduline',
+    indirmeAdi: 'walk_z',
+    baslik: 'walk_z (Eduline)',
+    aciklama: 'Eduline\'da 2B relax için, c eksenini (vakum) sabit tutar. Relax\'ın iki adımı da bununla. TRUBA\'da walk_z yok, orada vakumu INCAR\'daki LATTICE_CONSTRAINTS sabitler.',
+    bilgi: 'SLURM iş betiği',
+    tur: 'veri',
+    sunucu: 'eduline',
   },
   {
     dosya: 'hesap-betikleri.tar.gz',

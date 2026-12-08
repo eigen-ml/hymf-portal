@@ -41,9 +41,24 @@ export default async function Page() {
   // POTCAR klasörünün (pseudoPOT) Drive bağlantısı. Repoya konmaz (repo herkese açık, VASP lisansı); Vercel'de POTCAR_URL.
   const potcarUrl = process.env.POTCAR_URL?.trim().startsWith('https://') ? process.env.POTCAR_URL.trim() : undefined;
 
-  const pdfler = KILAVUZLAR.filter((k) => k.tur === 'pdf');
+  // TRUBA'ya özel PDF (hesap aktivasyonu) TRUBA bölümünde, hesap kılavuzları herkes için ayrı bölümde.
+  const trubaPdfleri = KILAVUZLAR.filter((k) => k.tur === 'pdf' && k.dosya.startsWith('truba-'));
+  const pdfler = KILAVUZLAR.filter((k) => k.tur === 'pdf' && !k.dosya.startsWith('truba-'));
   const paketler = KILAVUZLAR.filter((k) => k.tur === 'paket');
-  const ornekler = KILAVUZLAR.filter((k) => k.tur === 'veri' || k.tur === 'sunum');
+  // walk betikleri TRUBA ve Eduline'da farklı dosyalar. Kişinin kullandığı sunucununki önce gelir.
+  const sira = (k: KilavuzDosyasi) => (k.sunucu === (lisans ? 'eduline' : 'truba') ? 0 : 1);
+  const walklar = KILAVUZLAR.filter((k) => k.tur === 'veri' && k.sunucu).sort((a, b) => sira(a) - sira(b));
+  const ornekler = KILAVUZLAR.filter((k) => (k.tur === 'veri' && !k.sunucu) || k.tur === 'sunum');
+
+  const pdfSatiri = (k: KilavuzDosyasi) => (
+    <li key={k.dosya} className="px-5 py-4 sm:px-6">
+      <Link href={`/kilavuzlar/${encodeURIComponent(k.dosya)}`} className="text-lg font-semibold text-ink hover:text-link">
+        {k.baslik}
+      </Link>
+      <p className="mt-1 text-sm text-ink-2">{k.aciklama}</p>
+      <p className="mt-1 text-sm text-ink-3">PDF, {k.bilgi}</p>
+    </li>
+  );
 
   const trubaListesi = (
     <ul className="divide-y divide-line">
@@ -57,16 +72,39 @@ export default async function Page() {
         </p>
         <p className="mt-1 text-sm text-ink-3">Sayfa</p>
       </li>
-      {pdfler.map((k) => (
-        <li key={k.dosya} className="px-5 py-4 sm:px-6">
-          <Link href={`/kilavuzlar/${encodeURIComponent(k.dosya)}`} className="text-lg font-semibold text-ink hover:text-link">
-            {k.baslik}
-          </Link>
-          <p className="mt-1 text-sm text-ink-2">{k.aciklama}</p>
-          <p className="mt-1 text-sm text-ink-3">PDF, {k.bilgi}</p>
-        </li>
-      ))}
+      {trubaPdfleri.map(pdfSatiri)}
     </ul>
+  );
+
+  // Kılavuzlar Eduline'daki hesaplardan yazıldı. İçlerindeki "sbatch walk_std" ve walk_z sunucuya göre okunmalı.
+  const hesapKilavuzlari = (
+    <Panel baslik="Hesap kılavuzları" govdeSinifi="p-0">
+      <div className="space-y-2 border-b border-line px-5 py-4 text-sm leading-relaxed text-ink-2 sm:px-6">
+        <p>
+          Kılavuzlardaki <Kod>sbatch walk_std</Kod>, hangi sunucudaysan oranın <Kod>walk_std</Kod>&apos;si demek. TRUBA ve
+          Eduline&apos;daki walk dosyaları aynı değil, Dosyalar sekmesinde ikisi ayrı duruyor.
+        </p>
+        {lisans ? (
+          <p>
+            Eduline&apos;da relax&apos;ın iki adımı <Kod>walk_z</Kod> ile, diğer hesaplar <Kod>walk_std</Kod> ile gider.
+            Fononda <Kod>walk_z</Kod> kullanılmaz.
+          </p>
+        ) : (
+          <p>
+            <Kod>walk_z</Kod> yalnız Eduline&apos;da var, TRUBA&apos;da yok. TRUBA&apos;da relax&apos;ta vakumu INCAR&apos;daki{' '}
+            <Kod>LATTICE_CONSTRAINTS</Kod> sabitler, iş <Kod>walk_std</Kod> ile gider. Kılavuzda <Kod>walk_z</Kod> geçen yer
+            TRUBA için geçerli değil.
+          </p>
+        )}
+      </div>
+      {pdfler.length === 0 ? (
+        <div className="p-5 sm:p-6">
+          <BosDurum baslik="Henüz kılavuz yok" aciklama="Kılavuzlar eklenince burada görünür." />
+        </div>
+      ) : (
+        <ul className="divide-y divide-line">{pdfler.map(pdfSatiri)}</ul>
+      )}
+    </Panel>
   );
 
   const edulineBolumu = (
@@ -85,17 +123,11 @@ export default async function Page() {
 
   const trubaBolumu = lisans ? (
     <AcilirBolum baslik="TRUBA" ozet="Yüksek lisans ve üzeri için. Lisans öğrencileri şimdilik kullanmaz.">
-      <div className="-mx-4 -my-5 sm:-mx-6">{pdfler.length === 0 ? null : trubaListesi}</div>
+      <div className="-mx-4 -my-5 sm:-mx-6">{trubaListesi}</div>
     </AcilirBolum>
   ) : (
     <Panel baslik="TRUBA" govdeSinifi="p-0">
-      {pdfler.length === 0 ? (
-        <div className="p-5 sm:p-6">
-          <BosDurum baslik="Henüz kılavuz yok" aciklama="Kılavuzlar eklenince burada görünür." />
-        </div>
-      ) : (
-        trubaListesi
-      )}
+      {trubaListesi}
     </Panel>
   );
 
@@ -104,11 +136,13 @@ export default async function Page() {
       {lisans ? (
         <>
           {edulineBolumu}
+          {hesapKilavuzlari}
           {trubaBolumu}
         </>
       ) : (
         <>
           {trubaBolumu}
+          {hesapKilavuzlari}
           {edulineBolumu}
         </>
       )}
@@ -188,6 +222,18 @@ export default async function Page() {
           <p>Paketi indirmeden bakmak ya da kopyalamak için. Soldan dosya seç.</p>
           <PaketGezgini dosyalar={paketIci} />
         </div>
+      </Panel>
+
+      <Panel baslik="walk betikleri" govdeSinifi="p-0">
+        <p className="border-b border-line px-5 py-4 text-sm leading-relaxed text-ink-2 sm:px-6">
+          TRUBA ve Eduline&apos;daki walk dosyaları farklı, birinin dosyası ötekinde çalışmaz. Hangi sunucudaysan onunkini
+          kullan. <Kod>walk_z</Kod> yalnız Eduline&apos;da var.
+        </p>
+        <ul className="divide-y divide-line">
+          {walklar.map((k) => (
+            <DosyaSatiri key={k.dosya} k={k} />
+          ))}
+        </ul>
       </Panel>
 
       <Panel baslik="Örnek dosyalar" govdeSinifi="p-0">
