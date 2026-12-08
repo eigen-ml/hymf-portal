@@ -8,6 +8,7 @@ import { useAuth } from '@/context/AuthContext';
 import { INITIAL_PROFILES } from '@/lib/mockData';
 import { DEMO_MODU } from '@/lib/demo';
 import { isMember } from '@/lib/yetki';
+import { ONIZLEME_KADROLARI } from '@/lib/onizleme';
 import { KADRO_ETIKETI } from '@/lib/etiketler';
 import { cn } from '@/lib/cn';
 import { BasHarfAvatar, GrupLogosu, YetkiRozeti, buttonClass } from '@/components/ui';
@@ -59,7 +60,7 @@ const satirSinifi = (aktif: boolean) =>
 export function Navbar() {
   const pathname = usePathname();
   const router = useRouter();
-  const { profile, isLoading, isAdmin, isHoca, loginAs, logout } = useAuth();
+  const { profile, isLoading, isAdmin, isHoca, loginAs, logout, onizleme, gercekAdmin, onizlemeAyarla } = useAuth();
   const [mobilAcik, setMobilAcik] = useState(false);
   const { acik: kullaniciAcik, setAcik: setKullaniciAcik, kap: kullaniciKap } = useAcilir();
   const { acik: digerAcik, setAcik: setDigerAcik, kap: digerKap } = useAcilir();
@@ -146,7 +147,18 @@ export function Navbar() {
         </div>
       )}
 
-      <div className="mx-auto flex h-16 max-w-6xl items-center gap-3 px-4 sm:px-6 lg:gap-4">
+      {onizleme && (
+        <div className="border-b border-warn/20 bg-warn-soft text-sm text-warn">
+          <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-4 py-2 sm:px-6">
+            <span>Önizleme: portalı {KADRO_ETIKETI[onizleme].toLowerCase()} öğrencisi olarak görüyorsun. Kayıt yapılamaz.</span>
+            <button type="button" onClick={() => onizlemeAyarla(null)} className="font-semibold underline underline-offset-2">
+              Önizlemeyi kapat
+            </button>
+          </div>
+        </div>
+      )}
+
+      <div className="mx-auto flex h-16 max-w-6xl items-center gap-3 px-4 sm:px-6 xl:gap-4">
         <Link href="/" className="flex shrink-0 items-center gap-2.5 rounded-lg text-ink" aria-label="HYMF Portal, ana sayfa">
           <GrupLogosu genislik={44} ustte />
           <span className="font-serif text-xl leading-none">
@@ -154,7 +166,7 @@ export function Navbar() {
           </span>
         </Link>
 
-        <nav aria-label="Ana menü" className="hidden min-w-0 flex-1 items-center gap-0.5 lg:flex">
+        <nav aria-label="Ana menü" className="hidden min-w-0 flex-1 items-center gap-0.5 xl:flex">
           {ana.map((b) => (
             <Link key={b.href} href={b.href} className={cubukSinifi(aktifMi(pathname, b.href))} aria-current={aktifMi(pathname, b.href) ? 'page' : undefined}>
               {b.etiket}
@@ -194,9 +206,9 @@ export function Navbar() {
           )}
         </nav>
 
-        <div className="ml-auto flex items-center gap-1 lg:ml-0">
+        <div className="ml-auto flex items-center gap-1 xl:ml-0">
           {ozel.length > 0 && (
-            <div className="mr-1 hidden items-center gap-0.5 lg:flex">
+            <div className="mr-1 hidden items-center gap-0.5 xl:flex">
               {ozel.map((b) => (
                 <Link key={b.href} href={b.href} className={cubukSinifi(aktifMi(pathname, b.href))} aria-current={aktifMi(pathname, b.href) ? 'page' : undefined}>
                   {b.etiket}
@@ -205,7 +217,7 @@ export function Navbar() {
             </div>
           )}
 
-          <TemaSecici className="hidden lg:block" />
+          <TemaSecici className="hidden xl:block" />
 
           {isLoading ? (
             <span className="size-10" aria-hidden="true" />
@@ -228,6 +240,29 @@ export function Navbar() {
                     <p className="truncate text-sm text-ink-3">{profile.email}</p>
                     <YetkiRozeti yetki={profile.yetki} />
                   </div>
+                  {gercekAdmin && (
+                    <>
+                      <div className="my-1 border-t border-line" />
+                      <p className="px-3 pt-1.5 text-sm font-semibold text-ink-3">Önizleme (öğrenci olarak gör)</p>
+                      {[null, ...ONIZLEME_KADROLARI].map((k) => (
+                        <button
+                          key={k ?? 'kendim'}
+                          type="button"
+                          onClick={() => {
+                            onizlemeAyarla(k);
+                            setKullaniciAcik(false);
+                          }}
+                          aria-pressed={onizleme === k}
+                          className={cn(
+                            'flex h-10 w-full items-center rounded-lg px-3 text-left text-sm hover:bg-sunken',
+                            onizleme === k ? 'bg-accent-soft font-semibold text-accent-ink' : 'font-medium text-ink'
+                          )}
+                        >
+                          {k ? KADRO_ETIKETI[k] : 'Kendi görünümüm'}
+                        </button>
+                      ))}
+                    </>
+                  )}
                   <div className="my-1 border-t border-line" />
                   <Link href="/profil" className="flex h-11 items-center rounded-lg px-3 text-sm font-medium text-ink hover:bg-sunken">
                     Profilim
@@ -250,7 +285,7 @@ export function Navbar() {
             aria-expanded={mobilAcik}
             aria-controls="mobil-menu"
             aria-label={mobilAcik ? 'Menüyü kapat' : 'Menüyü aç'}
-            className="ml-1 inline-flex size-11 items-center justify-center rounded-lg text-ink-2 transition-colors hover:bg-sunken hover:text-ink lg:hidden"
+            className="ml-1 inline-flex size-11 items-center justify-center rounded-lg text-ink-2 transition-colors hover:bg-sunken hover:text-ink xl:hidden"
           >
             {mobilAcik ? <X className="size-6" aria-hidden="true" /> : <Menu className="size-6" aria-hidden="true" />}
           </button>
@@ -259,11 +294,11 @@ export function Navbar() {
 
       {mobilAcik && (
         <>
-          <div aria-hidden="true" onClick={() => setMobilAcik(false)} className="absolute inset-x-0 top-full h-dvh bg-black/40 lg:hidden" />
+          <div aria-hidden="true" onClick={() => setMobilAcik(false)} className="absolute inset-x-0 top-full h-dvh bg-black/40 xl:hidden" />
           <nav
             id="mobil-menu"
             aria-label="Ana menü"
-            className="absolute inset-x-0 top-full max-h-[calc(100dvh-4.5rem)] overflow-y-auto border-b border-line bg-surface shadow-pop lg:hidden"
+            className="absolute inset-x-0 top-full max-h-[calc(100dvh-4.5rem)] overflow-y-auto border-b border-line bg-surface shadow-pop xl:hidden"
           >
             <div className="mx-auto max-w-6xl space-y-5 px-3 py-4 sm:px-5">
               {ana.length > 0 && (
