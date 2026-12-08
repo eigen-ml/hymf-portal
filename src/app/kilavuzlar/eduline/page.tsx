@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { requireMember } from '@/lib/auth/dal';
 import { CodeBlock } from '@/components/CodeBlock';
-import { SayfaBasligi, Uyari } from '@/components/ui';
+import { AcilirBolum, HashAc, SayfaBasligi, Uyari } from '@/components/ui';
 
 // Sunucu adresi ve kullanıcı adı Ata'dan (7 Ara 2026). Şifre sayfada yok, grup yöneticisinden alınır.
 // Sunucu bilgisi Ata'nın 8 Ara 2026'da çalıştırdığı komutlardan: CentOS 7, Slurm (research: cn3-7, academic: cn1-7),
@@ -13,37 +13,57 @@ function Kod({ children }: { children: React.ReactNode }) {
   return <code className="font-mono break-words">{children}</code>;
 }
 
-function Adim({ no, baslik, id, children }: { no: number; baslik: string; id?: string; children: React.ReactNode }) {
+function Adim({
+  no,
+  baslik,
+  ozet,
+  id,
+  acik,
+  children,
+}: {
+  no: number;
+  baslik: string;
+  ozet?: string;
+  id?: string;
+  acik?: boolean;
+  children: React.ReactNode;
+}) {
   return (
-    <section id={id} className="scroll-mt-24 space-y-3 rounded-lg border border-line bg-surface p-4 sm:p-6">
-      <h2 className="text-lg font-semibold text-ink">
-        {no}. {baslik}
-      </h2>
-      <div className="space-y-3 text-sm leading-relaxed text-ink-2">{children}</div>
-    </section>
+    <AcilirBolum id={id} baslik={`${no}. ${baslik}`} ozet={ozet} acik={acik}>
+      {children}
+    </AcilirBolum>
   );
 }
 
 export default async function Page() {
-  await requireMember();
+  const ben = await requireMember();
+  const lisans = ben.kadro === 'lisans';
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-4">
+      <HashAc />
       <Link href="/kilavuzlar#kilavuzlar" className="text-sm font-medium text-link hover:underline">
         ← Kılavuzlar
       </Link>
 
       <SayfaBasligi
-        baslik="Lisans öğrencileri: Eduline bilgisayarı"
+        baslik="Eduline bilgisayarı"
         aciklama="Okul bilgisayarına bağlanma ve hesap çalıştırma."
       />
 
-      <Uyari tone="bilgi" baslik="Lisans öğrencileri Eduline kullanır">
-        Hesaplarını okulun Eduline bilgisayarında yaparsın, TRUBA şimdilik yüksek lisans ve üzeri için. Kılavuzlar
-        sayfasındaki Kurulum sekmesi ve hesap betikleri paketi TRUBA içindir, sana bu sayfa yeter.
-      </Uyari>
+      {lisans ? (
+        <Uyari tone="bilgi" baslik="Hesaplarını Eduline'da yaparsın">
+          Hesaplarını okulun Eduline bilgisayarında yaparsın. Bu sayfa bağlanmayı ve hesap göndermeyi anlatır. Strain ve
+          yakınsama ayrı sayfada.
+        </Uyari>
+      ) : (
+        <Uyari tone="bilgi" baslik="Okuldaki bilgisayarlar">
+          Eduline, okuldaki bilgisayarlardan oluşan sunucu. TRUBA kurulumu Kılavuzlar sayfasındaki Kurulum sekmesinde, bu
+          sayfa yalnız Eduline için.
+        </Uyari>
+      )}
 
-      <Adim no={1} baslik="Bağlanma bilgisi">
+      <Adim no={1} baslik="Bağlanma bilgisi" ozet="Adres ve kullanıcı adı" acik>
         <p>
           Adres <Kod>{ADRES}</Kod>, kullanıcı adı <Kod>{KULLANICI}</Kod>. Şifreyi grup yöneticisinden iste, buraya yazılmaz.
         </p>
@@ -52,7 +72,7 @@ export default async function Page() {
         </Uyari>
       </Adim>
 
-      <Adim no={2} baslik="Bağlan">
+      <Adim no={2} baslik="Bağlan" ozet="ssh komutu">
         <p>
           Mac ve Linux&apos;ta Terminal&apos;i, Windows&apos;ta PowerShell&apos;i aç ve şunu yapıştır:
         </p>
@@ -63,7 +83,7 @@ export default async function Page() {
         </p>
       </Adim>
 
-      <Adim no={3} baslik="Kendi kullanıcın ve klasörün">
+      <Adim no={3} baslik="Kendi kullanıcın ve klasörün" ozet="Ortak kullanıcı, kendi klasörün">
         <p>
           Herkes aynı kullanıcıyla (<Kod>{KULLANICI}</Kod>) girer. Ana dizinde (<Kod>/home/{KULLANICI}</Kod>) herkesin kendi
           klasörü var. Klasör adı adının baş harfi ve soyadı, örneğin <Kod>abozturk</Kod>. Klasörünü grup yöneticisi açar,
@@ -80,7 +100,7 @@ export default async function Page() {
         </p>
       </Adim>
 
-      <Adim no={4} baslik="Hesabı hazırla">
+      <Adim no={4} baslik="Hesabı hazırla" ozet="Dört giriş dosyası, örnek grafen relax">
         <p>
           Hesap klasöründe dört giriş dosyası olur: <Kod>INCAR</Kod>, <Kod>POSCAR</Kod>, <Kod>KPOINTS</Kod>, <Kod>POTCAR</Kod>.
           Ne olduklarını ve nasıl yazılacağını{' '}
@@ -151,7 +171,7 @@ Gamma
         </p>
       </Adim>
 
-      <Adim no={5} baslik="Dosya gönder ve al">
+      <Adim no={5} baslik="Dosya gönder ve al" ozet="scp">
         <p>Kendi bilgisayarında yeni bir Terminal aç (sunucuya bağlı olanı değil):</p>
         <CodeBlock
           code={
@@ -162,7 +182,7 @@ Gamma
         <p>İlk komut dosyayı sunucuya yollar, ikincisi sunucudan bulunduğun klasöre indirir.</p>
       </Adim>
 
-      <Adim no={6} baslik="Hesabı çalıştır" id="calistir">
+      <Adim no={6} baslik="Hesabı çalıştır" ozet="walk_z ve walk_std, sbatch" id="calistir">
         <p>Sıra şöyle olacak:</p>
         <ol className="list-decimal space-y-2 pl-5 marker:text-ink-3">
           <li>
@@ -170,7 +190,19 @@ Gamma
             Relax&apos;ta vakum her zaman sabit kalır, ISIF = 3 ve ISIF = 2 adımlarının ikisi de <Kod>walk_z</Kod> ile gider.
           </li>
           <li>
-            Strain ve yakınsama (ENCUT, k ağı) hesapları da <Kod>walk_z</Kod> ile gider. Kalan hesapların hepsini (SC, bant, DOS, optik) <Kod>walk_std</Kod> ile çalıştır.
+            {lisans ? (
+              <>
+                Strain ve yakınsama (ENCUT, k ağı) hesapları da <Kod>walk_z</Kod> ile gider, ayrıntısı{' '}
+                <Link href="/kilavuzlar/yakinsama-strain" className="text-link underline">
+                  Yakınsama ve strain sayfasında
+                </Link>
+                . Kalan hesapların hepsini (SC, bant, DOS, optik) <Kod>walk_std</Kod> ile çalıştır.
+              </>
+            ) : (
+              <>
+                Kalan hesapların hepsini (SC, bant, DOS, optik) <Kod>walk_std</Kod> ile çalıştır.
+              </>
+            )}
           </li>
         </ol>
         <Uyari tone="bilgi" baslik="Eduline'da eski VASP var">
@@ -189,9 +221,9 @@ Gamma
           }
         />
         <p>
-          Relax, strain ve yakınsama dışındaki hesaplarda aynısını <Kod>walk_std</Kod> ile yap. Betiğin içi şöyle (<Kod>walk_z</Kod>, yorum satırları
-          çıkarıldı):
+          {lisans ? 'Relax, strain ve yakınsama' : 'Relax'} dışındaki hesaplarda aynısını <Kod>walk_std</Kod> ile yap.
         </p>
+        <AcilirBolum kucuk baslik="Betiğin içi" ozet="walk_z, yorum satırları çıkarıldı">
         <CodeBlock
           code={`#!/bin/bash
 #
@@ -219,6 +251,7 @@ time mpirun /opt/vasp_z/bin/vasp_std`}
           <Kod>--partition=research</Kod> işi cn3-cn7 düğümlerinden birine verir. Betiğe <Kod>-w</Kod> ile düğüm adı yazma,
           Slurm boş düğümü kendi seçer.
         </p>
+        </AcilirBolum>
         <p>
           Birden çok iş aynı anda çalışacağı için bir iş bitmeden aynı klasörde ikincisini başlatma. İş çalışınca klasörde{' '}
           <Kod>slurm-NUMARA.out</Kod> ve <Kod>slurm-NUMARA.err</Kod> dosyaları oluşur.
@@ -226,118 +259,7 @@ time mpirun /opt/vasp_z/bin/vasp_std`}
 
       </Adim>
 
-      <Adim no={7} baslik="Yakınsama ve strain" id="yakinsama">
-        <p>
-          Bu adım Ata&apos;nın Eduline&apos;daki grafen hesabından (<Kod>~/abozturk/graphene</Kod>) alındı. Klasör yapısına
-          oradan bakabilirsin. İkisi de <Kod>walk_z</Kod> ile gider.
-        </p>
-
-        <h3 className="pt-2 font-semibold text-ink">Yakınsama (ENCUT ve k ağı)</h3>
-        <p>
-          Aynı yapıyı farklı ENCUT ve k ağlarıyla tek nokta hesabı olarak çalıştırıp toplam enerjileri karşılaştırırsın.
-          Grafende ENCUT 500, 600, 700, 800, 900, 1000 ve k ağı 8x8x1&apos;den 32x32x1&apos;e kadar denendi. INCAR&apos;da
-          relax satırları kapalı, atomlar ve hücre oynamaz:
-        </p>
-        <CodeBlock
-          title="INCAR (yakınsama, grafen)"
-          language="text"
-          code={`System = Graphene
-PREC = Normal
-ISTART = 0
-ICHARG = 2
-ISPIN = 1
-ENCUT = 500
-EDIFF = 1E-06
-EDIFFG = -0.01
-#ISIF = 2
-#IBRION = 2
-#NSW = 200
-POTIM = .1
-LREAL = .FALSE.
-LWAVE = .FALSE.
-ISMEAR = 0
-LCHARG = .FALSE.`}
-        />
-        <p>
-          Bir <Kod>convergence</Kod> klasörü aç, içine POSCAR, POTCAR, bu INCAR, KPOINTS ve <Kod>walk_z</Kod>&apos;yi koy. Şu
-          döngü her ENCUT ve k ağı için ayrı klasör açar ve işi gönderir:
-        </p>
-        <CodeBlock
-          title="Yakınsama klasörlerini aç ve gönder (Eduline)"
-          code={`for k in 8 10 12 14 16 18 24 28 32; do
-  for e in 500 600 700 800 900 1000; do
-    d=\${k}x\${k}x1/ENCUT\$e
-    mkdir -p \$d
-    cp INCAR KPOINTS POSCAR POTCAR walk_z \$d
-    sed -i "s/^ENCUT.*/ENCUT = \$e/" \$d/INCAR
-    sed -i "4s/.*/ \$k \$k 1/" \$d/KPOINTS
-    (cd \$d && sbatch walk_z)
-  done
-done`}
-        />
-        <Uyari tone="uyari" baslik="54 iş birden">
-          Bu döngü 9 k ağı ve 6 ENCUT için 54 iş gönderir. Sunucu ortak, daha az değerle başlamak istersen listeleri kısalt.
-          KPOINTS&apos;in 4. satırı k ağı satırı olmalı (Gamma ile yazılmış dosyada öyle).
-        </Uyari>
-        <p>İşler bitince enerjileri tek listede gör:</p>
-        <CodeBlock
-          code={`for d in *x*x1/ENCUT*; do echo "$d $(grep 'free  energy' $d/OUTCAR | tail -1 | awk '{print $5}')"; done`}
-        />
-        <p>
-          ENCUT ya da k ağı arttıkça enerji değişimi küçülür. Hangi değeri kullanacağına danışmanınla karar ver. Grafende
-          sonraki hesaplarda k ağı 16x16x1 kullanıldı.
-        </p>
-
-        <h3 className="pt-2 font-semibold text-ink">Strain</h3>
-        <p>
-          Relax bittikten sonra yapılır. Örgüyü a ve b yönünde %-6 ile %+6 arasında germe ya da sıkıştırma ile 13 hesap
-          açılır. Hücre sabit kalır, yalnız atomlar gevşer (ISIF = 2), c ekseni (vakum) <Kod>walk_z</Kod> ile sabit:
-        </p>
-        <CodeBlock
-          title="INCAR (strain, grafen)"
-          language="text"
-          code={`System = Graphene
-PREC = Normal
-ISTART = 0
-ICHARG = 2
-ISPIN = 1
-ENCUT = 500
-EDIFF = 1E-06
-EDIFFG = -0.01
-ISIF = 2
-IBRION = 2
-NSW = 200
-POTIM = .1
-LREAL = .FALSE.
-LWAVE = .FALSE.
-ISMEAR = 0
-LCHARG = .FALSE.`}
-        />
-        <p>
-          ENCUT ve KPOINTS&apos;te yakınsamada seçtiğin değerleri kullan. Bir <Kod>strain</Kod> klasörü aç, içine bu INCAR,
-          KPOINTS, POTCAR, <Kod>walk_z</Kod> ve relax&apos;ın <Kod>CONTCAR</Kod>&apos;ını koy. Şu döngü CONTCAR&apos;daki a ve b
-          vektörlerini her oran için büyütüp küçültür, klasörleri açar ve işleri gönderir:
-        </p>
-        <CodeBlock
-          title="Strain klasörlerini aç ve gönder (Eduline)"
-          code={`for i in $(seq -6 6); do
-  d=strain_$i
-  mkdir -p $d
-  cp INCAR KPOINTS POTCAR walk_z $d
-  awk -v i=$i 'BEGIN{f=1+i/100} NR==3||NR==4{printf "%18.10f %18.10f %18.10f\\n",$1*f,$2*f,$3*f; next}{print}' CONTCAR > $d/POSCAR
-  (cd $d && sbatch walk_z)
-done`}
-        />
-        <p>
-          <Kod>strain_0</Kod> relax&apos;taki yapının kendisidir. CONTCAR&apos;ın 2. satırı (ölçek) <Kod>1.0</Kod> olmalı,
-          döngü yalnız 3. ve 4. satırı (a ve b) değiştirir. İşler bitince enerjileri görmek için:
-        </p>
-        <CodeBlock
-          code={`for d in strain_*; do echo "$d $(grep 'free  energy' $d/OUTCAR | tail -1 | awk '{print $5}')"; done`}
-        />
-      </Adim>
-
-      <Adim no={8} baslik="Sonuç nerede">
+      <Adim no={7} baslik="Sonuç nerede" ozet="OUTCAR, CONTCAR, iş durumu">
         <p>
           Sonuç dosyaları hesabı çalıştırdığın klasörde olur. <Kod>OUTCAR</Kod> hesabın ayrıntılı çıktısıdır,{' '}
           <Kod>CONTCAR</Kod> relax sonunda yapının son halidir. Sonraki hesaba başlarken CONTCAR&apos;ı yeni klasöre{' '}
@@ -351,7 +273,7 @@ done`}
         <p>İndirmek için 5. adımdaki ikinci <Kod>scp</Kod> komutunu kullan.</p>
       </Adim>
 
-      <Adim no={9} baslik="İşine yarayacak komutlar">
+      <Adim no={8} baslik="İşine yarayacak komutlar" ozet="ls, squeue, scancel ve diğerleri">
         <div className="overflow-x-auto rounded-md border border-line">
           <table className="w-full min-w-[22rem] text-sm">
             <tbody className="divide-y divide-line">
@@ -374,7 +296,7 @@ done`}
         </div>
       </Adim>
 
-      <Adim no={10} baslik="Takılırsan">
+      <Adim no={9} baslik="Takılırsan">
         <p>
           Ekrandaki hata mesajını kopyalayıp grupta sor. <Kod>Permission denied</Kod> şifrenin yanlış olduğunu, bağlantı hiç
           açılmıyorsa ağ sorununu gösterir.

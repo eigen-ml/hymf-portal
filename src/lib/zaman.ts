@@ -32,6 +32,13 @@ export function gunFarki(a: string, b: string): number {
   return Math.round((gunuDateYap(b).getTime() - gunuDateYap(a).getTime()) / 86_400_000);
 }
 
+/** Verilen günden itibaren ilk Cuma (gün Cuma ise kendisi), YYYY-MM-DD. */
+export function sonrakiCuma(gun: string): string {
+  const d = gunuDateYap(gun);
+  d.setUTCDate(d.getUTCDate() + ((5 - d.getUTCDay() + 7) % 7));
+  return d.toISOString().slice(0, 10);
+}
+
 /** "9 Ekim 2026" */
 export function tarih(deger: string): string {
   return uzunBicim.format(dateYap(deger));

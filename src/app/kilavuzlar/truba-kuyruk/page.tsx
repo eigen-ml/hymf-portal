@@ -1,6 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import Link from 'next/link';
+import { redirect } from 'next/navigation';
 import { Download, ExternalLink } from 'lucide-react';
 import { requireMember } from '@/lib/auth/dal';
 import { CodeBlock } from '@/components/CodeBlock';
@@ -53,7 +54,9 @@ const th = 'px-3 py-2 text-left font-semibold text-ink';
 const td = 'px-3 py-2 align-top';
 
 export default async function Page() {
-  await requireMember();
+  const ben = await requireMember();
+  // TRUBA şimdilik yüksek lisans ve üzeri için; lisans öğrencisi Eduline kullanır.
+  if (ben.kadro === 'lisans') redirect('/kilavuzlar');
 
   const oku = (ad: string) => readFile(path.join(process.cwd(), 'public', 'truba', ad), 'utf8');
   const [kuyrukSec, walk] = await Promise.all([oku('kuyruk_sec.sh'), oku('walk_std')]);
