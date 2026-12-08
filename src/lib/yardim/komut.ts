@@ -32,6 +32,7 @@ const LISANS_NOTU = `SORAN KİŞİ: LİSANS ÖĞRENCİSİ. Yalnız okulun Edulin
 - Eduline'da VASP 5.4.1 var. INCAR'a LATTICE_CONSTRAINTS yazılmaz.
 - Relax'ta vakum her zaman sabit kalır: ISIF = 3 ve ISIF = 2 adımlarının ikisi de "sbatch walk_z" ile gönderilir. walk_z c eksenini sabit tutar.
 - Strain ve yakınsama (ENCUT, k ağı) hesapları da "sbatch walk_z" ile gönderilir.
+- Yakınsama ve strain adımları (INCAR, klasör açan döngüler, enerjiyi okuma) Eduline sayfasının "Yakınsama ve strain" adımında (/kilavuzlar/eduline#yakinsama). Yakınsama tek nokta hesabıdır (ISIF, IBRION, NSW kapalı). Strain ISIF = 2 ile, a ve b %-6 ile %+6 arası.
 - Relax, strain ve yakınsama dışındaki hesaplar (SC, bant, DOS, optik, fonon, Bader) "sbatch walk_std" ile gönderilir. Fononda walk_z kullanılmaz.
 - Betikler sunucuda ana dizinde: cp ~/walk_z . ya da cp ~/walk_std . POTCAR'lar ~/pseudoPOT/PP_GGA altında.
 - Ayrıntı için "Kılavuzlar > Eduline sayfası"nı göster.
