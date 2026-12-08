@@ -3,7 +3,8 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { BookOpen, Cpu, FileCode, FolderDown, Send } from 'lucide-react';
 import { CodeBlock } from '@/components/CodeBlock';
-import { AcilirBolum } from '@/components/ui';
+import Link from 'next/link';
+import { AcilirBolum, Uyari } from '@/components/ui';
 import { GirisDosyalari } from './GirisDosyalari';
 import { KullaniciAdiSaglayici } from './KullaniciAdi';
 import { TrubaBaglanti } from './TrubaBaglanti';
@@ -18,12 +19,29 @@ const SEKMELER = [
 type SekmeId = (typeof SEKMELER)[number]['id'];
 
 // Yeni gelenin sırası. hedef bir sekme ya da Kurulum'daki bir başlık (#walk-std).
-const YOL: { ad: string; ne: string; hedef: string; Ikon: typeof Cpu }[] = [
+type YolAdimi = { ad: string; ne: string; hedef: string; Ikon: typeof Cpu };
+const YOL: YolAdimi[] = [
   { ad: 'Kurulum', ne: "TRUBA hesabı, VPN, VASP ve Si testi", hedef: 'kurulum', Ikon: Cpu },
   { ad: 'Giriş dosyaları', ne: 'POSCAR, POTCAR, KPOINTS, INCAR: elle', hedef: 'giris', Ikon: FileCode },
   { ad: 'İlk hesap', ne: 'walk_std ile gönder, sonucu izle', hedef: 'walk-std', Ikon: Send },
   { ad: 'Hesap kılavuzları', ne: 'Bant, DOS, fonon, optik, Bader', hedef: 'kilavuzlar', Ikon: BookOpen },
 ];
+
+// Lisans öğrencileri şimdilik yalnız Eduline kullanır (hocanın kararı). hedef / ile başlarsa ayrı sayfadır.
+const YOL_LISANS: YolAdimi[] = [
+  { ad: 'Eduline', ne: 'Bağlan, kendi klasörünü aç', hedef: '/kilavuzlar/eduline', Ikon: Cpu },
+  { ad: 'Giriş dosyaları', ne: 'POSCAR, POTCAR, KPOINTS, INCAR: elle', hedef: 'giris', Ikon: FileCode },
+  { ad: 'İlk hesap', ne: 'Relax walk_z ile, gerisi walk_std ile', hedef: '/kilavuzlar/eduline#calistir', Ikon: Send },
+  { ad: 'Hesap kılavuzları', ne: 'Bant, DOS, fonon, optik, Bader', hedef: 'kilavuzlar', Ikon: BookOpen },
+];
+
+function EdulineNotu({ children }: { children: React.ReactNode }) {
+  return (
+    <Uyari tone="bilgi" baslik="Eduline'da">
+      {children}
+    </Uyari>
+  );
+}
 
 // Açık sekme adresteki #'den okunur: /kilavuzlar#dosyalar doğru sekmeyi açar. Başka sekmedeyken kurulumdaki bir
 // başlığa (#adim-gonder, #walk-std) giden bağlantı önce Kurulum sekmesine geçer, sonra o başlığa kayar.
@@ -33,6 +51,7 @@ export function GenelNotlar({
   dosyalar,
   baslangicSekmesi,
   nedir,
+  lisans = false,
 }: {
   vaspPaketUrl?: string;
   /** Adreste # yoksa ilk açılan sekme (ör. lisans öğrencisi için Hesap kılavuzları). */
@@ -41,7 +60,10 @@ export function GenelNotlar({
   /** "VASP nedir" ve "TRUBA nedir", Kurulum sekmesinin başında. */
   nedir?: React.ReactNode;
   dosyalar: React.ReactNode;
+  /** Lisans öğrencisi: yol haritası Eduline'a göre, TRUBA sekmelerinde yönlendirme notu. */
+  lisans?: boolean;
 }) {
+  const yol = lisans ? YOL_LISANS : YOL;
   const [activeTab, setActiveTab] = useState<SekmeId>(baslangicSekmesi ?? 'kurulum');
   const hedef = useRef<string | null>(null);
 
@@ -91,10 +113,10 @@ export function GenelNotlar({
       <nav aria-label="Nereden başlamalı" className="space-y-3">
         <p className="text-sm font-semibold text-ink">Yeni geldiysen bu sırayla git</p>
         <ol className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          {YOL.map(({ ad, ne, hedef, Ikon }, i) => (
+          {yol.map(({ ad, ne, hedef, Ikon }, i) => (
             <li key={hedef}>
               <a
-                href={`#${hedef}`}
+                href={hedef.startsWith('/') ? hedef : `#${hedef}`}
                 className="flex h-full items-start gap-3 rounded-lg border border-line bg-surface p-4 transition hover:border-primary"
               >
                 <span
@@ -138,6 +160,15 @@ export function GenelNotlar({
 
       {activeTab === 'kurulum' && (
         <div className="space-y-8">
+          {lisans && (
+            <Uyari tone="uyari" baslik="Bu sekme TRUBA için">
+              Lisans öğrencileri şimdilik TRUBA değil okulun Eduline bilgisayarlarını kullanır. Senin kurulumun{' '}
+              <Link href="/kilavuzlar/eduline" className="text-link underline">
+                Eduline sayfasında
+              </Link>
+              .
+            </Uyari>
+          )}
           {nedir}
           <KullaniciAdiSaglayici>
             <TrubaBaglanti vaspPaketUrl={vaspPaketUrl} />
@@ -151,7 +182,7 @@ export function GenelNotlar({
 
       {activeTab === 'giris' && (
         <div className="space-y-6">
-          <GirisDosyalari />
+          <GirisDosyalari lisans={lisans} />
 
           {/* Sıra Rabia Hoca'nın grup için önerdiği yöntem (Ekim 2026). ISIF anlamları ve Pulay stresi notu VASP Wiki'nin
               ISIF ve Pulay stress sayfalarından (30 Eki 2026). */}
@@ -215,6 +246,16 @@ grep -E 'ISIF|LATTICE' INCAR`}
               Son komut yalnız <code className="font-mono">ISIF   = 2</code> satırını göstermeli. LATTICE_CONSTRAINTS satırı
               silinir, ISIF = 2&apos;de hücre zaten sabit. Sonra aynı klasörde <code className="font-mono">sbatch walk_std</code>.
             </p>
+            <EdulineNotu>
+              Relax&apos;ta vakum her zaman sabit kalır. Eduline&apos;daki VASP 5.4.1, <code className="font-mono">LATTICE_CONSTRAINTS</code>{' '}
+              orada yok, INCAR&apos;a yazma. c eksenini <code className="font-mono">walk_z</code> sabitler. Relax&apos;ın iki adımını
+              da <code className="font-mono">sbatch walk_z</code> ile gönder, yukarıdaki komutta <code className="font-mono">walk_std</code>{' '}
+              yerine <code className="font-mono">walk_z</code> kopyala. Ayrıntı{' '}
+              <Link href="/kilavuzlar/eduline#calistir" className="text-link underline">
+                Eduline sayfasında
+              </Link>
+              .
+            </EdulineNotu>
             <p className="text-sm text-ink-3 leading-relaxed">
               Hücre değişince VASP&apos;ın düzlem dalga tabanı hesap boyunca ilk hücreye göre kalır (Pulay stresi); hesabı yeni
               hücreyle baştan başlatmak tabanı yeniler. Kaynak:{' '}
@@ -234,7 +275,7 @@ grep -E 'ISIF|LATTICE' INCAR`}
             <p className="text-sm text-ink-2 leading-relaxed">
               Sıra a, b, c. <code className="font-mono">.FALSE.</code> olan eksen sabit kalır. Burada a ve b gevşer, c
               (vakum) aynı kalır. 3B (bulk) yapıda bu satırı sil. Relax ile birlikte VASP 6.4.3&apos;ten beri var,
-              6.5.0&apos;dan eski sürümlerde bilinen bir hatası var. Grupta 6.6.0 kurulu.
+              6.5.0&apos;dan eski sürümlerde bilinen bir hatası var. TRUBA&apos;da grubun kurduğu sürüm 6.6.0.
             </p>
             <p className="text-sm text-ink-2 leading-relaxed">
               <strong className="text-ink">Karıştırma:</strong> POSCAR&apos;daki <code className="font-mono">Selective dynamics</code>{' '}
@@ -243,7 +284,9 @@ grep -E 'ISIF|LATTICE' INCAR`}
             </p>
             <p className="text-sm text-ink-2 leading-relaxed">
               <strong className="text-ink">Eski yol, vasp_z:</strong> bu etiket gelmeden önce c&apos;yi sabitlemek için VASP&apos;ın
-              kaynak kodu değiştirilip ayrı derlenirdi. Grupta 6.6.0 var, vasp_z gerekmez.
+              kaynak kodu değiştirilip ayrı derlenirdi. TRUBA&apos;da 6.6.0 var, vasp_z gerekmez. Eduline&apos;da VASP 5.4.1 var, orada
+              vakumu bu yolla derlenmiş <code className="font-mono">/opt/vasp_z</code> sabitler, onu da <code className="font-mono">walk_z</code>{' '}
+              çalıştırır.
             </p>
             <p className="text-sm text-ink-2 leading-relaxed">
               <strong className="text-ink">Vakum kademesi:</strong> c = 30 Å ile başla. Relax&apos;ta metal–anyon bağı koparsa

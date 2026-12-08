@@ -4,6 +4,8 @@ import { CodeBlock } from '@/components/CodeBlock';
 import { SayfaBasligi, Uyari } from '@/components/ui';
 
 // Sunucu adresi ve kullanıcı adı Ata'dan (7 Ara 2026). Şifre sayfada yok, grup yöneticisinden alınır.
+// Sunucu bilgisi Ata'nın 8 Ara 2026'da çalıştırdığı komutlardan: CentOS 7, Slurm (research: cn3-7, academic: cn1-7),
+// ~/walk_std VASP 5.4.1 (/opt/vasp/vasp.5.4.1), ~/walk_z /opt/vasp_z, ~/pseudoPOT, kişi klasörleri ~ altında (abozturk gibi).
 const ADRES = '80.251.38.156';
 const KULLANICI = 'user2';
 
@@ -11,9 +13,9 @@ function Kod({ children }: { children: React.ReactNode }) {
   return <code className="font-mono break-words">{children}</code>;
 }
 
-function Adim({ no, baslik, children }: { no: number; baslik: string; children: React.ReactNode }) {
+function Adim({ no, baslik, id, children }: { no: number; baslik: string; id?: string; children: React.ReactNode }) {
   return (
-    <section className="space-y-3 rounded-lg border border-line bg-surface p-4 sm:p-6">
+    <section id={id} className="scroll-mt-24 space-y-3 rounded-lg border border-line bg-surface p-4 sm:p-6">
       <h2 className="text-lg font-semibold text-ink">
         {no}. {baslik}
       </h2>
@@ -36,9 +38,9 @@ export default async function Page() {
         aciklama="Okul bilgisayarına bağlanma ve hesap çalıştırma."
       />
 
-      <Uyari tone="uyari" baslik="Kılavuz yarım">
-        Okulda sunucuya bakılınca tamamlanacak. Henüz doğrulanmamış yerler <strong>Doğrulanacak</strong> diye işaretli. O
-        yerlerdeki komutları körlemesine çalıştırma, önce grupta sor.
+      <Uyari tone="bilgi" baslik="Lisans öğrencileri Eduline kullanır">
+        Hesaplarını okulun Eduline bilgisayarında yaparsın, TRUBA şimdilik yüksek lisans ve üzeri için. Kılavuzlar
+        sayfasındaki Kurulum sekmesi ve hesap betikleri paketi TRUBA içindir, sana bu sayfa yeter.
       </Uyari>
 
       <Adim no={1} baslik="Bağlanma bilgisi">
@@ -63,16 +65,14 @@ export default async function Page() {
 
       <Adim no={3} baslik="Kendi kullanıcın ve klasörün">
         <p>
-          Her lisans öğrencisi için ayrı bir kullanıcı açılacak. Kullanıcı adını ve ilk şifreyi grup yöneticisinden al. Adın
-          gelince yukarıdaki <Kod>{KULLANICI}</Kod> yerine onu yaz. Şifre buraya yazılmaz.
+          Herkes aynı kullanıcıyla (<Kod>{KULLANICI}</Kod>) girer. Ana dizinde (<Kod>/home/{KULLANICI}</Kod>) herkesin kendi
+          klasörü var. Klasör adı adının baş harfi ve soyadı, örneğin <Kod>abozturk</Kod>. Klasörünü grup yöneticisi açar,
+          adını sana söyler. Girişten sonra o klasöre geç ve nerede olduğuna bak.
         </p>
-        <Uyari tone="uyari" baslik="Doğrulanacak">
-          Kullanıcı adları, şifreyi nasıl değiştireceğin ve ana dizinin yolu (<Kod>pwd</Kod> ile bakılacak).
+        <Uyari tone="uyari" baslik="Ortak kullanıcı">
+          Herkes aynı kullanıcı olduğu için başkasının dosyasını da silebilirsin. Yalnız kendi klasöründe çalış, ana dizindeki
+          ortak dosyalara (<Kod>walk_std</Kod>, <Kod>walk_z</Kod>, <Kod>pseudoPOT</Kod>) dokunma, kopyalayıp kullan.
         </Uyari>
-        <p>
-          Ana klasörünü grup yöneticisi senin için açar, adını sana söyler. Girişten sonra o klasöre geç ve nerede olduğuna
-          bak. Başkasının klasörüne girme, dosyasına dokunma.
-        </p>
         <CodeBlock code={'cd ad_soyad\npwd'} />
         <p>
           <Kod>ad_soyad</Kod> yerine sana verilen klasör adını yaz. Her hesap için bunun içinde ayrı alt klasör aç, örneğin{' '}
@@ -138,11 +138,16 @@ Gamma
         />
         <p>
           Dördüncüsü <Kod>POTCAR</Kod>. Karbon için <Kod>pseudoPOT/PP_GGA/C/POTCAR</Kod> dosyasıdır, ilk satırı{' '}
-          <Kod>PAW_PBE C 08Apr2002</Kod> olur. Kılavuzlar sayfasında Dosyalar sekmesindeki{' '}
-          <Link href="/kilavuzlar#dosyalar" className="text-link underline">
-            POTCAR bölümünden
+          <Kod>PAW_PBE C 08Apr2002</Kod> olur. <Kod>pseudoPOT</Kod> klasörü sunucuda ana dizinde duruyor, hesap klasöründeyken
+          kopyala:
+        </p>
+        <CodeBlock code="cp ~/pseudoPOT/PP_GGA/C/POTCAR ." />
+        <p>
+          Birden çok element varsa POTCAR&apos;ları POSCAR&apos;daki sırayla birleştirirsin, komutu{' '}
+          <Link href="/kilavuzlar#giris" className="text-link underline">
+            Giriş dosyaları
           </Link>{' '}
-          indirirsin.
+          sekmesinde.
         </p>
       </Adim>
 
@@ -157,11 +162,12 @@ Gamma
         <p>İlk komut dosyayı sunucuya yollar, ikincisi sunucudan bulunduğun klasöre indirir.</p>
       </Adim>
 
-      <Adim no={6} baslik="Hesabı çalıştır">
+      <Adim no={6} baslik="Hesabı çalıştır" id="calistir">
         <p>Sıra şöyle olacak:</p>
         <ol className="list-decimal space-y-2 pl-5 marker:text-ink-3">
           <li>
-            İki boyutlu (2B) yapıda önce <Kod>walk_z</Kod> ile relax yap. Bu betik c eksenini (vakum yönü) sabit tutar.
+            İki boyutlu (2B) yapıda relax&apos;ı <Kod>walk_z</Kod> ile yap. Bu betik c eksenini (vakum yönü) sabit tutar.
+            Relax&apos;ta vakum her zaman sabit kalır, ISIF = 3 ve ISIF = 2 adımlarının ikisi de <Kod>walk_z</Kod> ile gider.
           </li>
           <li>
             Kalan hesapların hepsini (SC, bant, DOS, optik) <Kod>walk_std</Kod> ile çalıştır.
@@ -172,8 +178,19 @@ Gamma
           <Kod>walk_z</Kod> sabitler. Fonon hesabında <Kod>walk_z</Kod> kullanılmaz, onu <Kod>walk_std</Kod> ile çalıştır.
         </Uyari>
         <p>
-          İşler <Kod>sbatch</Kod> ile kuyruğa verilir. Betik hesap klasörüne konur ve klasörün içinde başlatılır. Grafen için{' '}
-          <Kod>walk_z</Kod>:
+          İşler <Kod>sbatch</Kod> ile kuyruğa verilir. İki betik de sunucuda ana dizinde hazır. Hesap klasörüne kopyala, iş adını
+          kendi hesabına göre değiştir:
+        </p>
+        <CodeBlock
+          code={
+            'cp ~/walk_z .\n' +
+            "sed -i 's/--job-name=.*/--job-name=grafen/' walk_z\n" +
+            'sbatch walk_z'
+          }
+        />
+        <p>
+          Relax dışındaki hesaplarda aynısını <Kod>walk_std</Kod> ile yap. Betiğin içi şöyle (<Kod>walk_z</Kod>, yorum satırları
+          çıkarıldı):
         </p>
         <CodeBlock
           code={`#!/bin/bash
@@ -184,7 +201,6 @@ Gamma
 #SBATCH --job-name=grafen
 #SBATCH --nodes 1
 #SBATCH --ntasks 8
-#SBATCH -w cn2
 
 #SBATCH --output=slurm-%j.out
 #SBATCH --error=slurm-%j.err
@@ -199,19 +215,15 @@ source /opt/intel/compilers_and_libraries_2017.5.239/linux/mpi/intel64/bin/mpiva
 time mpirun /opt/vasp_z/bin/vasp_std`}
         />
         <p>
-          <Kod>-w cn2</Kod> satırı işin hangi düğümde çalışacağını belirler (cn2, cn3 gibi). Hangisini yazacağını yönetici
-          gösterecek. <Kod>--job-name</Kod> satırına kendi hesabının adını yaz. <Kod>walk_std</Kod> aynı betiktir, yalnız son
-          satırdaki VASP yolu farklıdır. Hesabı kuyruğa vermek için:
+          <Kod>walk_std</Kod> aynı betiktir, yalnız son satırı <Kod>/opt/vasp/vasp.5.4.1/bin/vasp_std</Kod>.{' '}
+          <Kod>--partition=research</Kod> işi cn3-cn7 düğümlerinden birine verir. Betiğe <Kod>-w</Kod> ile düğüm adı yazma,
+          Slurm boş düğümü kendi seçer.
         </p>
-        <CodeBlock code="sbatch walk_z" />
         <p>
           Birden çok iş aynı anda çalışacağı için bir iş bitmeden aynı klasörde ikincisini başlatma. İş çalışınca klasörde{' '}
           <Kod>slurm-NUMARA.out</Kod> ve <Kod>slurm-NUMARA.err</Kod> dosyaları oluşur.
         </p>
-        <Uyari tone="uyari" baslik="Doğrulanacak">
-          Betiğin sunucuda nerede durduğu, Eduline&apos;da kaç çekirdek kullanılacağı ve <Kod>walk_std</Kod>&apos;daki VASP yolu.
-          Betik eski hesap klasörlerinden alındı, Eduline&apos;da denenmedi.
-        </Uyari>
+
       </Adim>
 
       <Adim no={7} baslik="Sonuç nerede">
@@ -221,10 +233,11 @@ time mpirun /opt/vasp_z/bin/vasp_std`}
           <Kod>POSCAR</Kod> adıyla kopyalarsın.
         </p>
         <CodeBlock code={'ls\ncp CONTCAR ../bant/POSCAR'} />
+        <p>
+          İşin durumuna <Kod>squeue</Kod> ile bakılır. Listede görünüyorsa sürüyor, listeden çıktıysa bitmiştir. Bitince{' '}
+          <Kod>slurm-NUMARA.err</Kod> dosyasının boş olup olmadığına bak.
+        </p>
         <p>İndirmek için 5. adımdaki ikinci <Kod>scp</Kod> komutunu kullan.</p>
-        <Uyari tone="uyari" baslik="Doğrulanacak">
-          İşin bitip bitmediğine nereden bakılacağı.
-        </Uyari>
       </Adim>
 
       <Adim no={8} baslik="İşine yarayacak komutlar">
@@ -234,7 +247,8 @@ time mpirun /opt/vasp_z/bin/vasp_std`}
               {[
                 ['ls', 'klasördeki dosyaları göster'],
                 ['cd klasor', 'klasöre gir (geri çıkmak: cd ..)'],
-                ['nproc', 'çekirdek sayısı'],
+                ['squeue', 'kuyruktaki ve çalışan işler'],
+                ['scancel NUMARA', 'işi durdur (numara squeue listesinde)'],
                 ['free -h', 'boş bellek'],
                 ['top', 'çalışan işler (çıkmak: q)'],
                 ['exit', 'bağlantıyı kapat'],

@@ -76,6 +76,14 @@ cat S/POTCAR Ga/POTCAR Se/POTCAR > /arf/scratch/$USER/yeni_hesap/POTCAR
 cd /arf/scratch/$USER/yeni_hesap
 grep TITEL POTCAR`;
 
+// Eduline'da pseudoPOT ortak kullanıcının ana dizininde (8 Ara 2026, sunucuda ls ile görüldü).
+const POTCAR_KOMUT_EDULINE = `mkdir -p ~/ad_soyad/yeni_hesap
+ls ~/pseudoPOT/PP_GGA/
+cd ~/pseudoPOT/PP_GGA
+cat S/POTCAR Ga/POTCAR Se/POTCAR > ~/ad_soyad/yeni_hesap/POTCAR
+cd ~/ad_soyad/yeni_hesap
+grep TITEL POTCAR`;
+
 const KPOINTS_ORNEK = `k-points
  0
 Gamma
@@ -94,7 +102,7 @@ ALGO = Normal
 NBANDS = 96
 GGA = PE`;
 
-export function GirisDosyalari() {
+export function GirisDosyalari({ lisans = false }: { lisans?: boolean }) {
   return (
     <div className="space-y-6">
       <p className="text-sm leading-relaxed text-ink-2">
@@ -139,7 +147,16 @@ export function GirisDosyalari() {
           sırasıyla aynı olmalı.</strong> Aşağıdaki örnek <Kod>S Ga Se</Kod> sırası için (DOS kılavuzundaki POSCAR); kendi
           elementlerinle yaz, satırları tek tek çalıştır.
         </p>
-        <CodeBlock title="POTCAR'ı birleştir (TRUBA)" language="bash" code={POTCAR_KOMUT} />
+        {lisans ? (
+          <>
+            <CodeBlock title="POTCAR'ı birleştir (Eduline)" language="bash" code={POTCAR_KOMUT_EDULINE} />
+            <p>
+              <Kod>ad_soyad</Kod> yerine kendi klasörünün adını yaz.
+            </p>
+          </>
+        ) : (
+          <CodeBlock title="POTCAR'ı birleştir (TRUBA)" language="bash" code={POTCAR_KOMUT} />
+        )}
         <p>
           <Kod>ls</Kod> klasördekileri listeler, <Kod>cd</Kod> klasöre girer, <Kod>cat A B &gt; C</Kod> A ile B&apos;yi
           birleştirip C&apos;ye yazar. Son komut her elementin bir satırını gösterir; sıra POSCAR&apos;la aynı olmalı.
@@ -197,11 +214,24 @@ export function GirisDosyalari() {
 
       <div className="rounded-lg border border-line bg-sunken p-4 text-sm leading-relaxed text-ink-2 sm:p-6">
         <strong className="text-ink">Dört dosya hazır mı?</strong> Klasörde <Kod>ls</Kod> yaz;{' '}
-        <Kod>INCAR KPOINTS POSCAR POTCAR</Kod> görmelisin. Sonra{' '}
-        <a href="#walk-std" className="text-link underline">
-          İlk hesap
-        </a>
-        : <Kod>walk_std</Kod>&apos;yi kopyala ve <Kod>sbatch walk_std</Kod>.
+        <Kod>INCAR KPOINTS POSCAR POTCAR</Kod> görmelisin.{' '}
+        {lisans ? (
+          <>
+            Sonra{' '}
+            <Link href="/kilavuzlar/eduline#calistir" className="text-link underline">
+              Eduline sayfasındaki 6. adım
+            </Link>
+            : relax&apos;ı <Kod>sbatch walk_z</Kod>, diğer hesapları <Kod>sbatch walk_std</Kod> ile gönder.
+          </>
+        ) : (
+          <>
+            Sonra{' '}
+            <a href="#walk-std" className="text-link underline">
+              İlk hesap
+            </a>
+            : <Kod>walk_std</Kod>&apos;yi kopyala ve <Kod>sbatch walk_std</Kod>.
+          </>
+        )}
       </div>
     </div>
   );
