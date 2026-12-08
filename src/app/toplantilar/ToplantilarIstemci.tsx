@@ -8,7 +8,7 @@ import { BosDurum, Button, Panel, Rozet, SayfaBasligi, Uyari, buttonClass } from
 import { ToplantiFormu, type DuzenlenenToplanti, type KayitSonucu } from '@/components/takvim/ToplantiFormu';
 import { saatMetni } from '@/components/takvim/takvimYardim';
 import { toplantiBitisi } from '@/lib/toplanti';
-import { gunISO, kisaTarih, tarih } from '@/lib/zaman';
+import { gunISO, kisaTarih, sonrakiCuma, tarih } from '@/lib/zaman';
 import type { ProfileSummary } from '@/types/database';
 import { toplantiSil } from './actions';
 
@@ -202,6 +202,12 @@ export function ToplantilarIstemci({ kayitlar, simdi, benId, yonetebilir, hocala
         }
       />
 
+      <Uyari tone="bilgi" baslik="Grup toplantıları">
+        {lisansMi
+          ? 'Grup toplantıları şu an Cuma günleri ve yalnız yüksek lisans ve üzeri için. Lisans öğrencileri için toplantı yok.'
+          : 'Grup toplantıları şu an Cuma günleri ve yalnız yüksek lisans ve üzeri için, lisans öğrencileri görmez.'}
+      </Uyari>
+
       {bildirim && <Uyari tone="basari">{bildirim}</Uyari>}
       {silHata && <Uyari tone="tehlike">{silHata}</Uyari>}
 
@@ -233,7 +239,7 @@ export function ToplantilarIstemci({ kayitlar, simdi, benId, yonetebilir, hocala
           mevcut={form.mevcut}
           hocalar={hocalar}
           kimlerIcinSecimi={!lisansMi}
-          varsayilanGun={gunISO(simdi)}
+          varsayilanGun={sonrakiCuma(gunISO(simdi))}
           onKapat={() => setForm(null)}
           onKaydedildi={kaydedildi}
         />

@@ -6,13 +6,14 @@ function Kod({ children }: { children: React.ReactNode }) {
 }
 
 /**
- * "VASP nedir" ve "TRUBA nedir", Kurulum sekmesinin başında. Her cümle ya VASP Wiki'den (vasp.at, 7 Ara 2026) ya da
- * bu sitedeki TRUBA kılavuzlarından (docs.truba.gov.tr'den alınmış) geliyor. TRUBA'nın açılımı ve işleten kurum
- * docs.truba.gov.tr sertifika hatası verdiği için doğrulanamadı, yazılmadı.
+ * "VASP nedir" ve "TRUBA nedir". Her cümle ya VASP Wiki'den (vasp.at, 7 Ara 2026) ya da bu sitedeki TRUBA
+ * kılavuzlarından (docs.truba.gov.tr'den alınmış) geliyor. TRUBA'nın açılımı ve işleten kurum docs.truba.gov.tr
+ * sertifika hatası verdiği için doğrulanamadı, yazılmadı. VASP nedir lisans öğrencisine Giriş dosyaları sekmesinde,
+ * TRUBA nedir yalnız yüksek lisans ve üzerine Kurulum sekmesinde gösterilir.
  */
-export function NedirKutulari({ lisans }: { lisans: boolean }) {
-  const vasp = (
-    <AcilirBolum baslik="VASP nedir" acik={lisans || undefined}>
+export function VaspNedir({ acik }: { acik?: boolean }) {
+  return (
+    <AcilirBolum baslik="VASP nedir" acik={acik}>
       <ul className="list-disc space-y-1.5 pl-5">
         <li>
           VASP, Vienna Ab initio Simulation Package&apos;in kısası. Atom ölçeğinde malzeme modellemesini ilk ilkelerden yapan
@@ -47,9 +48,11 @@ export function NedirKutulari({ lisans }: { lisans: boolean }) {
       </ul>
     </AcilirBolum>
   );
+}
 
-  const truba = (
-    <AcilirBolum baslik="TRUBA nedir" acik={!lisans || undefined}>
+export function TrubaNedir() {
+  return (
+    <AcilirBolum baslik="TRUBA nedir" acik>
       <ul className="list-disc space-y-1.5 pl-5">
         <li>
           TRUBA, hesap yapmak için bağlandığımız uzak bir bilgisayar kümesidir (sunucu). Hesabı kendi bilgisayarında değil
@@ -71,39 +74,7 @@ export function NedirKutulari({ lisans }: { lisans: boolean }) {
         <li>
           Hesap dosyaları <Kod>/arf/scratch/$USER</Kod> altında durur.
         </li>
-        <li>Yüksek lisans ve üzeri için. Lisans öğrencileri şimdilik TRUBA kullanmıyor.</li>
       </ul>
     </AcilirBolum>
-  );
-
-  return (
-    <div className="space-y-3">
-      {lisans ? (
-        <>
-          <div className="rounded-lg border border-line bg-sunken p-4 text-sm leading-relaxed text-ink-2 sm:p-5">
-            <strong className="text-ink">Lisans öğrencisiysen</strong> şimdilik okuldaki Eduline bilgisayarını kullanırsın.
-            Önce{' '}
-            <Link href="/kilavuzlar/eduline" className="text-link underline">
-              Eduline kılavuzuna
-            </Link>{' '}
-            bak. Bu sekmenin geri kalanı TRUBA içindir, sana lazım değil.
-          </div>
-          {vasp}
-          {truba}
-        </>
-      ) : (
-        <>
-          {vasp}
-          {truba}
-          <div className="rounded-lg border border-line bg-sunken p-4 text-sm leading-relaxed text-ink-2 sm:p-5">
-            Ağırlık TRUBA&apos;da. Okuldaki Eduline bilgisayarı için{' '}
-            <Link href="/kilavuzlar/eduline" className="text-link underline">
-              Eduline kılavuzu
-            </Link>
-            .
-          </div>
-        </>
-      )}
-    </div>
   );
 }

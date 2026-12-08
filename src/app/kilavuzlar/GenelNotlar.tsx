@@ -18,6 +18,9 @@ const SEKMELER = [
 
 type SekmeId = (typeof SEKMELER)[number]['id'];
 
+// Kurulum sekmesi TRUBA kurulumudur (hesap, VPN, VASP, Si testi); lisans öğrencisi TRUBA kullanmadığı için görmez.
+const LISANS_SEKMELERI = SEKMELER.filter((s) => s.id !== 'kurulum');
+
 // Yeni gelenin sırası. hedef bir sekme ya da Kurulum'daki bir başlık (#walk-std).
 type YolAdimi = { ad: string; ne: string; hedef: string; Ikon: typeof Cpu };
 const YOL: YolAdimi[] = [
@@ -27,7 +30,7 @@ const YOL: YolAdimi[] = [
   { ad: 'Hesap kılavuzları', ne: 'Bant, DOS, fonon, optik, Bader', hedef: 'kilavuzlar', Ikon: BookOpen },
 ];
 
-// Lisans öğrencileri şimdilik yalnız Eduline kullanır (hocanın kararı). hedef / ile başlarsa ayrı sayfadır.
+// Lisans öğrencileri yalnız Eduline kullanır, TRUBA onlara gösterilmez. hedef / ile başlarsa ayrı sayfadır.
 const YOL_LISANS: YolAdimi[] = [
   { ad: 'Eduline', ne: 'Bağlan, kendi klasörünü aç', hedef: '/kilavuzlar/eduline', Ikon: Cpu },
   { ad: 'Giriş dosyaları', ne: 'POSCAR, POTCAR, KPOINTS, INCAR: elle', hedef: 'giris', Ikon: FileCode },
@@ -51,6 +54,7 @@ export function GenelNotlar({
   dosyalar,
   baslangicSekmesi,
   nedir,
+  vaspNedir,
   lisans = false,
 }: {
   vaspPaketUrl?: string;
@@ -59,21 +63,25 @@ export function GenelNotlar({
   kilavuzlar: React.ReactNode;
   /** "VASP nedir" ve "TRUBA nedir", Kurulum sekmesinin başında. */
   nedir?: React.ReactNode;
+  /** Lisans öğrencisi için "VASP nedir", Giriş dosyaları sekmesinin başında. */
+  vaspNedir?: React.ReactNode;
   dosyalar: React.ReactNode;
-  /** Lisans öğrencisi: yol haritası Eduline'a göre, TRUBA sekmelerinde yönlendirme notu. */
+  /** Lisans öğrencisi: yalnız Eduline. Kurulum sekmesi (TRUBA) yok, yol haritası ve örnekler Eduline'a göre. */
   lisans?: boolean;
 }) {
   const yol = lisans ? YOL_LISANS : YOL;
-  const [activeTab, setActiveTab] = useState<SekmeId>(baslangicSekmesi ?? 'kurulum');
+  const sekmeler = lisans ? LISANS_SEKMELERI : SEKMELER;
+  const ilkSekme: SekmeId = baslangicSekmesi ?? (lisans ? 'kilavuzlar' : 'kurulum');
+  const [activeTab, setActiveTab] = useState<SekmeId>(ilkSekme);
   const hedef = useRef<string | null>(null);
 
   useEffect(() => {
     const adrestenAc = () => {
       const h = decodeURIComponent(window.location.hash.slice(1));
       if (!h) return;
-      const sekme = SEKMELER.find((s) => s.id === (h === 'vasp' ? 'giris' : h));
+      const sekme = sekmeler.find((s) => s.id === (h === 'vasp' ? 'giris' : h));
       if (sekme) setActiveTab(sekme.id);
-      else if (!document.getElementById(h)) {
+      else if (!lisans && !document.getElementById(h)) {
         hedef.current = h;
         setActiveTab('kurulum');
       }
@@ -81,7 +89,7 @@ export function GenelNotlar({
     adrestenAc();
     window.addEventListener('hashchange', adrestenAc);
     return () => window.removeEventListener('hashchange', adrestenAc);
-  }, []);
+  }, [sekmeler, lisans]);
 
   // Kurulum içeriği bir kare sonra çizilebilir; başlık görünene kadar birkaç kare dene.
   useEffect(() => {
@@ -139,7 +147,7 @@ export function GenelNotlar({
       </nav>
 
       <div role="tablist" aria-label="Bölümler" className="flex flex-wrap gap-2 border-b border-line pb-2">
-        {SEKMELER.map(({ id, ad, Ikon }) => (
+        {sekmeler.map(({ id, ad, Ikon }) => (
           <button
             key={id}
             type="button"
@@ -158,17 +166,8 @@ export function GenelNotlar({
         ))}
       </div>
 
-      {activeTab === 'kurulum' && (
+      {activeTab === 'kurulum' && !lisans && (
         <div className="space-y-8">
-          {lisans && (
-            <Uyari tone="uyari" baslik="Bu sekme TRUBA için">
-              Lisans öğrencileri şimdilik TRUBA değil okulun Eduline bilgisayarlarını kullanır. Senin kurulumun{' '}
-              <Link href="/kilavuzlar/eduline" className="text-link underline">
-                Eduline sayfasında
-              </Link>
-              .
-            </Uyari>
-          )}
           {nedir}
           <KullaniciAdiSaglayici>
             <TrubaBaglanti vaspPaketUrl={vaspPaketUrl} />
@@ -182,6 +181,7 @@ export function GenelNotlar({
 
       {activeTab === 'giris' && (
         <div className="space-y-6">
+          {lisans && vaspNedir}
           <GirisDosyalari lisans={lisans} />
 
           {/* Sıra Rabia Hoca'nın grup için önerdiği yöntem (Ekim 2026). ISIF anlamları ve Pulay stresi notu VASP Wiki'nin
@@ -203,7 +203,7 @@ export function GenelNotlar({
               </li>
             </ol>
             <CodeBlock
-              title="Örnek INCAR, ISIF = 3 (genel örnek, grubun standardı değil)"
+              title={`Örnek INCAR, ISIF = 3 (genel örnek, grubun standardı değil${lisans ? '; vakumu walk_z sabitler' : ''})`}
               language="text"
               code={`# Örnek geometri optimizasyonu INCAR'ı
 SYSTEM = MoS2_relax
@@ -219,8 +219,7 @@ SIGMA  = 0.05
 # İyonik Rahatlama
 IBRION = 2         # Eşlenik gradyan algoritması
 ISIF   = 3         # Hücre hacmi ve iyonik pozisyonlar birlikte gevşetilir
-LATTICE_CONSTRAINTS = .TRUE. .TRUE. .FALSE.   # 2B: a ve b gevşer, c (vakum) sabit
-NSW   = 200       # Maksimum iyonik adım sayısı
+${lisans ? '' : 'LATTICE_CONSTRAINTS = .TRUE. .TRUE. .FALSE.   # 2B: a ve b gevşer, c (vakum) sabit\n'}NSW   = 200       # Maksimum iyonik adım sayısı
 EDIFFG = -0.01     # İyonik kuvvet yakınsama kriteri (-0.01 eV/Angstrom)
 
 # Performans ve Paralelleştirme
@@ -233,19 +232,40 @@ LCHARG = .TRUE.    # CHGCAR çıktısını al`}
               Birinci adım bittikten sonra, onun klasöründe (örnekte <code className="font-mono">yeni_hesap</code>):
             </p>
             <CodeBlock
-              title="İkinci adımı hazırla (TRUBA)"
+              title={lisans ? 'İkinci adımı hazırla (Eduline)' : 'İkinci adımı hazırla (TRUBA)'}
               language="bash"
               code={`mkdir ../yeni_hesap_isif2
-cp INCAR KPOINTS POTCAR walk_std ../yeni_hesap_isif2/
+cp INCAR KPOINTS POTCAR ${lisans ? 'walk_z' : 'walk_std'} ../yeni_hesap_isif2/
 cp CONTCAR ../yeni_hesap_isif2/POSCAR
 cd ../yeni_hesap_isif2
-sed -i -e 's/^\\( *ISIF *= *\\)3/\\12/' -e '/^ *LATTICE_CONSTRAINTS/d' INCAR
-grep -E 'ISIF|LATTICE' INCAR`}
+sed -i -e 's/^\\( *ISIF *= *\\)3/\\12/'${lisans ? '' : " -e '/^ *LATTICE_CONSTRAINTS/d'"} INCAR
+grep -E '${lisans ? 'ISIF' : 'ISIF|LATTICE'}' INCAR`}
             />
             <p className="text-sm text-ink-2 leading-relaxed">
-              Son komut yalnız <code className="font-mono">ISIF   = 2</code> satırını göstermeli. LATTICE_CONSTRAINTS satırı
-              silinir, ISIF = 2&apos;de hücre zaten sabit. Sonra aynı klasörde <code className="font-mono">sbatch walk_std</code>.
+              Son komut yalnız <code className="font-mono">ISIF   = 2</code> satırını göstermeli.
+              {lisans ? (
+                <>
+                  {' '}Sonra aynı klasörde <code className="font-mono">sbatch walk_z</code>. Relax&apos;ın iki adımı da{' '}
+                  <code className="font-mono">walk_z</code> ile gider.
+                </>
+              ) : (
+                <>
+                  {' '}LATTICE_CONSTRAINTS satırı silinir, ISIF = 2&apos;de hücre zaten sabit. Sonra aynı klasörde{' '}
+                  <code className="font-mono">sbatch walk_std</code>.
+                </>
+              )}
             </p>
+            {lisans ? (
+              <p className="text-sm text-ink-2 leading-relaxed">
+                Relax&apos;ta vakum her zaman sabit kalır. Eduline&apos;daki VASP 5.4.1&apos;de{' '}
+                <code className="font-mono">LATTICE_CONSTRAINTS</code> yok, INCAR&apos;a yazma. c eksenini{' '}
+                <code className="font-mono">walk_z</code> sabitler. Ayrıntı{' '}
+                <Link href="/kilavuzlar/eduline#calistir" className="text-link underline">
+                  Eduline sayfasında
+                </Link>
+                .
+              </p>
+            ) : (
             <EdulineNotu>
               Relax&apos;ta vakum her zaman sabit kalır. Eduline&apos;daki VASP 5.4.1, <code className="font-mono">LATTICE_CONSTRAINTS</code>{' '}
               orada yok, INCAR&apos;a yazma. c eksenini <code className="font-mono">walk_z</code> sabitler. Relax&apos;ın iki adımını
@@ -256,6 +276,7 @@ grep -E 'ISIF|LATTICE' INCAR`}
               </Link>
               .
             </EdulineNotu>
+            )}
             <p className="text-sm text-ink-3 leading-relaxed">
               Hücre değişince VASP&apos;ın düzlem dalga tabanı hesap boyunca ilk hücreye göre kalır (Pulay stresi); hesabı yeni
               hücreyle baştan başlatmak tabanı yeniler. Kaynak:{' '}
@@ -266,6 +287,35 @@ grep -E 'ISIF|LATTICE' INCAR`}
 
           {/* LATTICE_CONSTRAINTS ve Selective dynamics notları VASP Wiki'nin aynı adlı sayfalarından (8 Kas 2026). Vakum
               kademesi Yeşim Hoca'nın önerisi (30, olmazsa 20 Å). 25 Å'u Ata ara adım olarak ekledi. */}
+          {lisans ? (
+          <AcilirBolum baslik="2B yapıda vakum" ozet="c eksenini walk_z sabitler, vakum 30, olmazsa 25, 20 Å">
+            <p className="text-sm text-ink-2 leading-relaxed">
+              ISIF = 3 hücrenin üç eksenini de gevşetir. 2B yapıda bu c eksenini de kapsar, vakum çöker ya da şişer.
+              Eduline&apos;da bunu <code className="font-mono">walk_z</code> önler: c eksenini (vakum yönü) sabit tutar. Bu yüzden
+              relax&apos;ın iki adımını da <code className="font-mono">sbatch walk_z</code> ile gönderirsin.
+            </p>
+            <p className="text-sm text-ink-2 leading-relaxed">
+              <strong className="text-ink">INCAR&apos;a LATTICE_CONSTRAINTS yazma:</strong> Eduline&apos;daki VASP 5.4.1&apos;de bu etiket yok.
+              Vakumu sabitleyen etiket değil, <code className="font-mono">walk_z</code>&apos;nin çalıştırdığı VASP&apos;tır (c eksenini sabit
+              tutacak biçimde derlenmiş, <code className="font-mono">/opt/vasp_z</code>).
+            </p>
+            <p className="text-sm text-ink-2 leading-relaxed">
+              <strong className="text-ink">Karıştırma:</strong> POSCAR&apos;daki <code className="font-mono">Selective dynamics</code>{' '}
+              ve atom başına <code className="font-mono">T T F</code> atomları sabitler, hücreyi değil. Vakumu korumaz. Relax&apos;ta
+              atomlar serbest kalsın, POSCAR&apos;a Selective dynamics yazma.
+            </p>
+            <p className="text-sm text-ink-2 leading-relaxed">
+              <strong className="text-ink">Vakum kademesi:</strong> c = 30 Å ile başla. Relax&apos;ta metal–anyon bağı koparsa
+              aynı başlangıç yapısını c = 25 Å ile baştan gönder, o da olmazsa 20 Å. 30 ve 20 Å Yeşim Hoca&apos;nın önerisi,
+              25 Å&apos;u garanti olsun diye arada biz deniyoruz.
+            </p>
+            <p className="text-sm text-ink-3 leading-relaxed">
+              Kaynak:{' '}
+              <a href="https://www.vasp.at/wiki/index.php/Selective_dynamics" target="_blank" rel="noopener noreferrer" className="text-link underline">VASP Wiki Selective dynamics</a>,{' '}
+              <a href="https://www.vasp.at/wiki/index.php/ISIF" target="_blank" rel="noopener noreferrer" className="text-link underline">ISIF</a>.
+            </p>
+          </AcilirBolum>
+          ) : (
           <AcilirBolum baslik="2B yapıda vakum" ozet="c eksenini sabit tut, vakum 30, olmazsa 25, 20 Å">
             <p className="text-sm text-ink-2 leading-relaxed">
               ISIF = 3 hücrenin üç eksenini de gevşetir. 2B yapıda bu c eksenini de kapsar, vakum çöker ya da şişer. Bunu
@@ -300,9 +350,11 @@ grep -E 'ISIF|LATTICE' INCAR`}
               <a href="https://www.vasp.at/wiki/index.php/ISIF" target="_blank" rel="noopener noreferrer" className="text-link underline">ISIF</a>.
             </p>
           </AcilirBolum>
+          )}
 
           {/* Program seçimi VASP Wiki "Setting up an electronic minimization" sayfasından, SOC maliyeti LSORBIT, kolinear
               spin ISPIN sayfasından (8 Kas 2026). Manyetik düzen sırası grubun çalışma yolu. */}
+          {!lisans && (
           <AcilirBolum baslik="vasp_std, vasp_gam, vasp_ncl" ozet="Hangi hesap hangi programla">
             <div className="overflow-x-auto">
               <table className="w-full text-left text-sm">
@@ -344,6 +396,7 @@ grep -E 'ISIF|LATTICE' INCAR`}
               <a href="https://www.vasp.at/wiki/index.php/LSORBIT" target="_blank" rel="noopener noreferrer" className="text-link underline">LSORBIT</a>.
             </p>
           </AcilirBolum>
+          )}
         </div>
       )}
 

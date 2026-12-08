@@ -57,7 +57,7 @@ async function yaklasanToplantilar(bugun: string): Promise<PanoToplantisi[]> {
 /** Üyenin ana sayfası: önce yaklaşan toplantılar, sonra bu hafta ve son duyurular. */
 export async function Pano({ ben }: { ben: Profile }) {
   const hocaMi = isHoca(ben);
-  // Lisans öğrencileri şimdilik yalnız Eduline kullanır, kılavuzları TRUBA'dakinden farklı. Panoda en üstte yol gösterilir.
+  // Lisans öğrencileri yalnız Eduline kullanır, TRUBA onlara gösterilmez. Panoda en üstte yol gösterilir.
   const lisans = ben.kadro === 'lisans';
   const yonetebilir = hocaMi || isAdmin(ben);
   const bugun = bugunISO();
@@ -120,7 +120,7 @@ export async function Pano({ ben }: { ben: Profile }) {
           <li>Duyurular: gruptan gelen haberler.</li>
           <li>
             {lisans
-              ? 'Kılavuzlar: hesaplarını okulun Eduline bilgisayarında yaparsın. TRUBA kısımları sana göre değil.'
+              ? 'Kılavuzlar: hesaplarını okulun Eduline bilgisayarında yaparsın. Giriş dosyaları, hesap kılavuzları, strain ve yakınsama burada.'
               : 'Kılavuzlar: VASP kurulumu, hesap kılavuzları ve betikler.'}
           </li>
           <li>Diğer menüsü: görevler, sunumlar, formlar, kaynaklar, dersler, üyeler ve çalışma alanın.</li>
@@ -158,8 +158,8 @@ export async function Pano({ ben }: { ben: Profile }) {
 const LISANS_ADIMLARI: { ad: string; ne: string; href: string }[] = [
   { ad: "Eduline'a bağlan", ne: 'Okul bilgisayarına giriş ve kendi klasörün', href: '/kilavuzlar/eduline' },
   { ad: 'Giriş dosyalarını hazırla', ne: 'POSCAR, POTCAR, KPOINTS, INCAR', href: '/kilavuzlar#giris' },
-  { ad: 'Relax', ne: 'Relax, strain, yakınsama walk_z ile, vakum sabit', href: '/kilavuzlar/eduline#calistir' },
-  { ad: 'Diğer hesaplar', ne: 'Bant, DOS, optik, fonon: walk_std ile', href: '/kilavuzlar#kilavuzlar' },
+  { ad: 'Relax', ne: 'walk_z ile gönder, vakum sabit', href: '/kilavuzlar/eduline#calistir' },
+  { ad: 'Diğer hesaplar', ne: 'Yakınsama, strain, bant, DOS, optik, fonon', href: '/kilavuzlar#kilavuzlar' },
 ];
 
 /** Lisans öğrencisine panoda en üstte hesap yolu. Hepsi Eduline'a göre. */
@@ -171,7 +171,7 @@ function LisansYolu() {
           Hesap yapacaksan buradan başla
         </h2>
         <p className="mt-1 text-sm text-ink-2">
-          Lisans öğrencileri okulun Eduline bilgisayarını kullanır. Oradaki VASP eski sürüm, adımlar TRUBA&apos;dakinden farklı.
+          Lisans öğrencileri okulun Eduline bilgisayarını kullanır. Oradaki VASP eski sürüm, relax walk_z ile gider.
         </p>
       </div>
       <ol className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">

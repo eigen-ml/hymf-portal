@@ -18,3 +18,4 @@ export { MarkaIsareti } from './MarkaIsareti';
 export { GrupLogosu } from './GrupLogosu';
 export { DonenLogo } from './DonenLogo';
 export { AcilirBolum } from './AcilirBolum';
+export { HashAc } from './HashAc';

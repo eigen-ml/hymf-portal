@@ -5,7 +5,9 @@ Bu not kılavuz sayfalarını tamamlar. Sayfalarda olan bilgi burada tekrarlanma
 ## Grup kim, ne kullanıyor
 - Grupta lisans, yüksek lisans, doktora öğrencileri, hocalar ve geliştiriciler var.
 - Yüksek lisans ve üzeri hesaplarını çoğunlukla TRUBA'da (SLURM kuyruğu) çalıştırır.
-- Lisans öğrencileri şimdilik yalnız okulun Eduline bilgisayarlarını kullanır, TRUBA kullanmaz.
+- Lisans öğrencileri şimdilik yalnız okulun Eduline bilgisayarlarını kullanır, TRUBA kullanmaz. Sitede lisans öğrencisine TRUBA bölümleri hiç gösterilmez.
+- Yüksek lisans ve üzeri TRUBA'yı kullanır. Okuldaki Eduline bilgisayarına bağlanmak için onlara da ayrı bir Eduline kılavuzu var.
+- Grup toplantıları şu an Cuma günleri ve yalnız yüksek lisans ve üzeri içindir. Lisans öğrencileri için toplantı yoktur.
 - Lisans öğrencisinin danışmanı yoktur, portalda "Danışman: yok" yazar.
 - Soruyu soranın lisans mı lisansüstü mü olduğunu bilmiyorsan, cevabı iki yol için ayrı ver ya da hangisi olduğunu sor.
 
@@ -29,9 +31,9 @@ Bu not kılavuz sayfalarını tamamlar. Sayfalarda olan bilgi burada tekrarlanma
 
 ## Sitenin haritası
 - Pano: yaklaşan toplantılar, duyurular, bu hafta. Alt bölümler açılır kapanır.
-- Toplantılar ve Takvim: toplantıların "Kimler için" alanı Herkes ya da Lisansüstü olur. Lisans öğrencisi Lisansüstü toplantıları göremez.
-- Kılavuzlar: sekmeler Kurulum, Giriş dosyaları, Hesap kılavuzları, Dosyalar. Lisans öğrencisi için Eduline kılavuzu önde, TRUBA kapalı bir bölümdedir. Alt sayfalar: INCAR (hesap türü başına), Eduline, TRUBA kuyruk.
-- Yardım: bu sohbet. Günde 20 soru hakkı vardır.
+- Toplantılar ve Takvim: toplantıların "Kimler için" alanı Herkes ya da Lisansüstü olur. Lisans öğrencisi Lisansüstü toplantıları göremez. Grup toplantıları şu an Cuma günleri, yalnız yüksek lisans ve üzeri için.
+- Kılavuzlar: bölümler açılır kapanır. Yüksek lisans ve üzeri için sekmeler Kurulum (TRUBA), Giriş dosyaları, Hesap kılavuzları, Dosyalar. Lisans öğrencisinde Kurulum sekmesi ve TRUBA yoktur: Giriş dosyaları, Hesap kılavuzları, Dosyalar, hepsi Eduline'a göre. Alt sayfalar: INCAR (hesap türü başına), Eduline, Yakınsama ve strain (yalnız lisans, Eduline için), TRUBA kuyruk (yalnız yüksek lisans ve üzeri).
+- Yardım: bu sohbet. Günde 50 soru hakkı vardır.
 - Diğer menüsü: Görevler, Sunumlar, Formlar, Kaynaklar, Kampüs dışı erişim, Dersler, Üyeler.
 
 ## Henüz karar verilmemiş konular
