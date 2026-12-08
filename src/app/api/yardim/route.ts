@@ -85,7 +85,7 @@ export async function POST(request: Request) {
     akis = await ai.models.generateContentStream({
       model,
       contents: mesajlar.map((m) => ({ role: m.rol, parts: [{ text: m.metin }] })),
-      config: { systemInstruction: SISTEM, temperature: 0.2, maxOutputTokens: 1500 },
+      config: { systemInstruction: SISTEM, temperature: 0.2, maxOutputTokens: 800 },
     });
   } catch (e) {
     return modelHatasi(e, 'çağrı');
