@@ -4,12 +4,12 @@ import { isMember } from '@/lib/yetki';
 import { createClient } from '@/lib/supabase/server';
 import { sistemKomutu } from '@/lib/yardim/komut';
 
-// Yardım sohbeti. Yalnız onaylı üyeler, günlük 20 soru (veritabanında sayılır, bkz. ai_hak_kullan).
+// Yardım sohbeti. Yalnız onaylı üyeler, günlük 50 soru (veritabanında sayılır, bkz. ai_hak_kullan).
 // Anahtar yalnız sunucuda. Sorular saklanmaz. Yanıt düz metin akışıdır.
 
 export const maxDuration = 60;
 
-const GUNLUK_HAK = 20;
+const GUNLUK_HAK = 50;
 const EN_FAZLA_MESAJ = 8;
 const EN_FAZLA_UZUNLUK = 2000;
 
