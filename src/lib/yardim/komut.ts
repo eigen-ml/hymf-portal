@@ -25,3 +25,29 @@ KILAVUZ METNİ:
 `;
 
 export const SISTEM = SISTEM_KOMUTU + BILGI;
+
+// Soran kişinin kadrosu. Lisans öğrencileri Eduline (VASP 5.4.1), lisansüstü TRUBA (VASP 6.6.0) kullanır, hesap adımları farklıdır.
+const LISANS_NOTU = `SORAN KİŞİ: LİSANS ÖĞRENCİSİ. Yalnız okulun Eduline sunucusunu kullanır, TRUBA kullanmaz.
+- Cevabı Eduline'a göre ver. TRUBA adımlarını (VPN, /arf/scratch, hamsi, orfoz, barbun kuyrukları, hesap-betikleri paketi) anlatma. Sorarsa "TRUBA şimdilik yüksek lisans ve üzeri için" de.
+- Eduline'da VASP 5.4.1 var. INCAR'a LATTICE_CONSTRAINTS yazılmaz.
+- Relax'ta vakum her zaman sabit kalır: ISIF = 3 ve ISIF = 2 adımlarının ikisi de "sbatch walk_z" ile gönderilir. walk_z c eksenini sabit tutar.
+- Relax dışındaki hesaplar (SC, bant, DOS, optik, fonon, Bader) "sbatch walk_std" ile gönderilir. Fononda walk_z kullanılmaz.
+- Betikler sunucuda ana dizinde: cp ~/walk_z . ya da cp ~/walk_std . POTCAR'lar ~/pseudoPOT/PP_GGA altında.
+- Ayrıntı için "Kılavuzlar > Eduline sayfası"nı göster.
+Kılavuz metninde TRUBA'ya göre yazılmış bir adım varsa onu lisans için Eduline'a uyarla ya da Eduline sayfasına yönlendir.`;
+
+const LISANSUSTU_NOTU = `SORAN KİŞİ: LİSANSÜSTÜ ya da HOCA. Ağırlıklı olarak TRUBA'yı kullanır (VASP 6.6.0, hesap betikleri paketi).
+- Cevabı TRUBA'ya göre ver. 2B relax'ta vakumu LATTICE_CONSTRAINTS = .TRUE. .TRUE. .FALSE. sabitler, işler walk_std ya da paketteki betiklerle gönderilir.
+- Eduline'ı ayrıca sorarsa Eduline sayfasına göre cevap ver (orada relax walk_z ile).`;
+
+/** Soranın kadrosuna göre sistem komutu. Kadro bilinmiyorsa lisansüstü varsayılmaz, iki yolu ayırarak anlatması istenir. */
+export function sistemKomutu(kadro: string | null | undefined): string {
+  const not =
+    kadro === 'lisans'
+      ? LISANS_NOTU
+      : kadro
+        ? LISANSUSTU_NOTU
+        : 'SORAN KİŞİNİN KADROSU BİLİNMİYOR. Eduline (lisans) ve TRUBA (lisansüstü) adımları farklıysa önce hangisini kullandığını sor.';
+  // Not sona konur: uzun ortak kısım önde kalır, en son okunan talimat kadro notu olur.
+  return `${SISTEM}\n\n${not}`;
+}

@@ -2,7 +2,7 @@ import { GoogleGenAI } from '@google/genai';
 import { getMevcutProfil } from '@/lib/auth/dal';
 import { isMember } from '@/lib/yetki';
 import { createClient } from '@/lib/supabase/server';
-import { SISTEM } from '@/lib/yardim/komut';
+import { sistemKomutu } from '@/lib/yardim/komut';
 
 // Yardım sohbeti. Yalnız onaylı üyeler, günlük 20 soru (veritabanında sayılır, bkz. ai_hak_kullan).
 // Anahtar yalnız sunucuda. Sorular saklanmaz. Yanıt düz metin akışıdır.
@@ -85,7 +85,7 @@ export async function POST(request: Request) {
     akis = await ai.models.generateContentStream({
       model,
       contents: mesajlar.map((m) => ({ role: m.rol, parts: [{ text: m.metin }] })),
-      config: { systemInstruction: SISTEM, temperature: 0.2, maxOutputTokens: 800 },
+      config: { systemInstruction: sistemKomutu(profil?.kadro), temperature: 0.2, maxOutputTokens: 800 },
     });
   } catch (e) {
     return modelHatasi(e, 'çağrı');

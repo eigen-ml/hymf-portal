@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import { cookies } from 'next/headers';
 import { ExternalLink } from 'lucide-react';
 import { AcilirBolum, DonenLogo, SayfaBasligi, buttonClass } from '@/components/ui';
@@ -56,6 +57,8 @@ async function yaklasanToplantilar(bugun: string): Promise<PanoToplantisi[]> {
 /** Üyenin ana sayfası: önce yaklaşan toplantılar, sonra bu hafta ve son duyurular. */
 export async function Pano({ ben }: { ben: Profile }) {
   const hocaMi = isHoca(ben);
+  // Lisans öğrencileri şimdilik yalnız Eduline kullanır, kılavuzları TRUBA'dakinden farklı. Panoda en üstte yol gösterilir.
+  const lisans = ben.kadro === 'lisans';
   const yonetebilir = hocaMi || isAdmin(ben);
   const bugun = bugunISO();
 
@@ -109,11 +112,17 @@ export async function Pano({ ben }: { ben: Profile }) {
         </div>
       </div>
 
+      {lisans && <LisansYolu />}
+
       <AcilirBolum baslik="Başlamadan önce" ozet="Portal ne işe yarar, kısaca.">
         <ul className="list-disc space-y-1 pl-5">
           <li>Toplantılar ve Takvim: grubun toplantıları ve etkinlikleri. Takvimini telefonuna bağlayabilirsin.</li>
           <li>Duyurular: gruptan gelen haberler.</li>
-          <li>Kılavuzlar: VASP kurulumu, hesap kılavuzları ve betikler.</li>
+          <li>
+            {lisans
+              ? 'Kılavuzlar: hesaplarını okulun Eduline bilgisayarında yaparsın. TRUBA kısımları sana göre değil.'
+              : 'Kılavuzlar: VASP kurulumu, hesap kılavuzları ve betikler.'}
+          </li>
           <li>Diğer menüsü: görevler, sunumlar, formlar, kaynaklar, dersler, üyeler ve çalışma alanın.</li>
         </ul>
       </AcilirBolum>
@@ -143,5 +152,52 @@ export async function Pano({ ben }: { ben: Profile }) {
         </AcilirBolum>
       </div>
     </div>
+  );
+}
+
+const LISANS_ADIMLARI: { ad: string; ne: string; href: string }[] = [
+  { ad: "Eduline'a bağlan", ne: 'Okul bilgisayarına giriş ve kendi klasörün', href: '/kilavuzlar/eduline' },
+  { ad: 'Giriş dosyalarını hazırla', ne: 'POSCAR, POTCAR, KPOINTS, INCAR', href: '/kilavuzlar#giris' },
+  { ad: 'Relax', ne: 'İki adım da walk_z ile, vakum sabit', href: '/kilavuzlar/eduline#calistir' },
+  { ad: 'Diğer hesaplar', ne: 'Bant, DOS, optik, fonon: walk_std ile', href: '/kilavuzlar#kilavuzlar' },
+];
+
+/** Lisans öğrencisine panoda en üstte hesap yolu. Hepsi Eduline'a göre. */
+function LisansYolu() {
+  return (
+    <section aria-labelledby="lisans-yolu" className="space-y-3 rounded-lg border-2 border-primary bg-surface p-4 sm:p-6">
+      <div>
+        <h2 id="lisans-yolu" className="text-lg font-semibold text-ink">
+          Hesap yapacaksan buradan başla
+        </h2>
+        <p className="mt-1 text-sm text-ink-2">
+          Lisans öğrencileri okulun Eduline bilgisayarını kullanır. Oradaki VASP eski sürüm, adımlar TRUBA&apos;dakinden farklı.
+        </p>
+      </div>
+      <ol className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        {LISANS_ADIMLARI.map(({ ad, ne, href }, i) => (
+          <li key={href}>
+            <Link
+              href={href}
+              className="flex h-full items-start gap-3 rounded-lg border border-line bg-surface p-4 transition hover:border-primary"
+            >
+              <span
+                className="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary text-sm font-semibold text-on-primary"
+                aria-hidden="true"
+              >
+                {i + 1}
+              </span>
+              <span className="min-w-0">
+                <span className="block font-semibold text-ink">{ad}</span>
+                <span className="mt-0.5 block text-sm text-ink-2">{ne}</span>
+              </span>
+            </Link>
+          </li>
+        ))}
+      </ol>
+      <p className="text-sm text-ink-2">
+        Bir adımda takılırsan sağ alttaki sohbete yaz, Eduline&apos;a göre cevap verir.
+      </p>
+    </section>
   );
 }
