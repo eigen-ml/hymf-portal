@@ -578,6 +578,53 @@ export function TrubaBaglanti({ vaspPaketUrl }: { vaspPaketUrl?: string }) {
                   kendiliğinden yazılır. Sonra bir boşluk bırakıp{' '}
                   <Kod>kullanici_adiniz@172.16.6.12:/arf/scratch/kullanici_adiniz/</Kod> ekle ve Enter.
                 </p>
+                {sistem === 'mac' && (
+                  <>
+                    {/* Cyberduck: docs.cyberduck.io/protocols/sftp, cask adı formulae.brew.sh/cask/cyberduck.
+                        mc: sftp:// yolu mc(1) kılavuzunun SFTP bölümünden, formül formulae.brew.sh/formula/midnight-commander. */}
+                    <AcilirBolum baslik="Fareyle: Cyberduck" kucuk>
+                      <p>
+                        WinSCP&apos;nin Mac karşılığı. <Dis href="https://cyberduck.io/download/">cyberduck.io</Dis>&apos;dan indir
+                        (App Store sürümü ücretli, siteden olan ücretsiz) ya da Homebrew varsa Terminal&apos;e:
+                      </p>
+                      <CodeBlock title="Cyberduck kur (Terminal)" language="bash" code="brew install --cask cyberduck" />
+                      <Liste>
+                        <li>
+                          Cyberduck&apos;ı aç, <em>Open Connection</em>&apos;a bas. Üstteki listeden{' '}
+                          <em>SFTP (SSH File Transfer Protocol)</em> seç. Server <Kod>172.16.6.12</Kod>, Port <Kod>22</Kod>,
+                          Username <Kod>kullanici_adiniz</Kod>, Password TRUBA şifren. <em>Connect</em>. Sunucu anahtarı sorulursa
+                          onayla. VPN açık olmalı (adım 3).
+                        </li>
+                        <li>
+                          <em>Go → Go to Folder…</em> (Cmd + G), <Kod>/arf/scratch/kullanici_adiniz</Kod> yaz, Enter.
+                        </li>
+                        <li>
+                          <Kod>vasp-6.6.0-hymf.tar.gz</Kod>&apos;yi Finder&apos;dan Cyberduck penceresine sürükle.
+                        </li>
+                      </Liste>
+                      <Gormeli>
+                        aktarım bitince listede <Kod>vasp-6.6.0-hymf.tar.gz</Kod>. Adım 7&apos;den sonrası yine Terminal&apos;de.
+                      </Gormeli>
+                    </AcilirBolum>
+                    <AcilirBolum baslik="Terminal'de iki panel: mc" kucuk>
+                      <p>
+                        Midnight Commander (<Kod>mc</Kod>) Terminal içinde WinSCP gibi iki panel açar. Homebrew ile kur ve aç:
+                      </p>
+                      <CodeBlock title="mc kur ve aç (Terminal)" language="bash" code={'brew install midnight-commander\nmc'} />
+                      <p>Alttaki komut satırına şunu yaz, Enter, sonra TRUBA şifren:</p>
+                      <CodeBlock
+                        title="Panelde TRUBA'yı aç (mc)"
+                        language="bash"
+                        code="cd sftp://kullanici_adiniz@172.16.6.12/arf/scratch/kullanici_adiniz"
+                      />
+                      <p>
+                        Panel TRUBA&apos;yı gösterir. <strong className="text-ink">Tab</strong> ile öbür panele geç, İndirilenler&apos;de
+                        dosyayı seç, <strong className="text-ink">F5</strong> ile kopyala. Çıkmak için{' '}
+                        <strong className="text-ink">F10</strong>.
+                      </p>
+                    </AcilirBolum>
+                  </>
+                )}
               </>
             )}
           </Adim>
@@ -699,11 +746,19 @@ export function TrubaBaglanti({ vaspPaketUrl }: { vaspPaketUrl?: string }) {
                 />
               </>
             ) : (
-              <CodeBlock
-                title="Sonucu çek (Terminal)"
-                language="bash"
-                code="scp -r kullanici_adiniz@172.16.6.12:/arf/scratch/kullanici_adiniz/test_si ~/Downloads/"
-              />
+              <>
+                <CodeBlock
+                  title="Sonucu çek (Terminal)"
+                  language="bash"
+                  code="scp -r kullanici_adiniz@172.16.6.12:/arf/scratch/kullanici_adiniz/test_si ~/Downloads/"
+                />
+                {sistem === 'mac' && (
+                  <p>
+                    Cyberduck ya da <Kod>mc</Kod> kullandıysan (adım 6): aynı yere bağlan, <Kod>test_si</Kod> klasörünü
+                    Cyberduck&apos;tan Finder&apos;a sürükle; <Kod>mc</Kod>&apos;de seçip <strong className="text-ink">F5</strong>.
+                  </p>
+                )}
+              </>
             )}
             <Gormeli>
               {windows ? 'bilgisayarında' : <>İndirilenler&apos;de</>} <Kod>test_si</Kod> klasörü.
